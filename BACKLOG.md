@@ -133,7 +133,7 @@ Verificar carregamento das variáveis de ambiente.
 Critério de aceitação: projeto executando corretamente, sem erros de configuração.
 TASK-002 — Configurar banco de dados
 Prioridade: Alta
-Status: TO DO
+Status: IN PROGRESS
 Implementação
 Definir tecnologia de banco de dados.
 Configurar conexão.

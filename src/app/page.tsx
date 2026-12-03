@@ -1,4 +1,5 @@
 import { AppShell } from "@/components/layout/app-shell";
+import Link from "next/link";
 
 const summaryCards = [
   {
@@ -39,9 +40,12 @@ export default function Home() {
                 e colaborar na resolução das demandas do setor operacional.
               </p>
             </div>
-            <button className="rounded-lg bg-blue-500 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-400">
+            <Link
+              href="/occurrences/new"
+              className="rounded-lg bg-blue-500 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-400"
+            >
               Nova ocorrência
-            </button>
+            </Link>
           </div>
         </section>
 

@@ -45,6 +45,11 @@ As entidades abaixo serão detalhadas nas próximas subtarefas:
 - `occurrence_history`: linha do tempo das atividades.
 - `audit_logs`: auditoria de ações administrativas e alterações importantes.
 
+O acesso server-side à tabela está centralizado em
+`src/server/occurrences-repository.ts`. A camada de autenticação deverá
+fornecer o `createdById` e validar as permissões antes dessas funções serem
+expostas para a interface.
+
 ## Decisões ainda pendentes
 
 - Regra de visualização da ocorrência de pessoas pelo próprio criador.
