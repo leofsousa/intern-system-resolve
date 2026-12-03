@@ -5,6 +5,9 @@ Sistema interno de gerenciamento de tickets e solicitações, desenvolvido para 
 
 Projeto inicializado com Next.js, TypeScript, Tailwind CSS e App Router.
 
+A estrutura inicial e as convenções do projeto estão documentadas em
+[`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md).
+
 ### Executar localmente
 
 ```bash

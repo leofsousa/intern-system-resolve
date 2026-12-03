@@ -150,7 +150,7 @@ Verificar tratamento de erros de conexão.
 Critério de aceitação: aplicação conectada ao banco e capaz de persistir informações.
 TASK-003 — Criar sistema de layout e navegação
 Prioridade: Alta
-Status: TO DO
+Status: IN PROGRESS
 Implementação
 Criar layout principal.
 Criar sidebar.

@@ -1,0 +1,54 @@
+# Modelo inicial de dados
+
+Este documento transforma a seção **1.2 — Estrutura das ocorrências** do
+backlog em um modelo técnico inicial. O backlog continua sendo a fonte de
+verdade para as regras de negócio.
+
+## Ocorrência
+
+Tabela sugerida no Appwrite: `occurrences`
+
+| Campo | Tipo | Obrigatório | Observação |
+| --- | --- | --- | --- |
+| `id` | string | Sim | ID único gerado pelo Appwrite |
+| `title` | string | Sim | Título da ocorrência |
+| `category` | enum | Sim | `people` ou `equipment` |
+| `description` | string | Sim | Descrição do problema |
+| `equipmentId` | string/null | Condicional | Obrigatório quando a categoria for equipamento |
+| `sector` | string | Sim | Inicialmente `operational` |
+| `createdById` | string | Sim | ID do usuário autenticado |
+| `assignedToId` | string/null | Não | ID do responsável pela resolução |
+| `createdAt` | datetime | Sim | Data de criação |
+| `updatedAt` | datetime | Sim | Data da última atualização |
+| `resolvedAt` | datetime/null | Não | Data de resolução |
+| `priority` | enum | Sim | `low`, `medium`, `high` ou `critical` |
+| `status` | enum | Sim | `open`, `in_progress`, `resolved` ou `cancelled` |
+
+Imagens e histórico serão armazenados em estruturas relacionadas, em vez de
+serem gravados diretamente como campos complexos da ocorrência.
+
+Os valores iniciais serão definidos pela camada de servidor no momento da
+criação, conforme o backlog:
+
+- `sector`: `operational`
+- `status`: `open`
+- `priority`: regra inicial ainda pendente de confirmação
+
+## Entidades iniciais
+
+As entidades abaixo serão detalhadas nas próximas subtarefas:
+
+- `user_profiles`: dados de negócio do usuário, incluindo tipo e status da conta.
+- `invitations`: convites emitidos pelo gestor.
+- `equipment`: equipamentos cadastrados pelo gestor.
+- `occurrence_comments`: comentários das ocorrências.
+- `occurrence_history`: linha do tempo das atividades.
+- `audit_logs`: auditoria de ações administrativas e alterações importantes.
+
+## Decisões ainda pendentes
+
+- Regra de visualização da ocorrência de pessoas pelo próprio criador.
+- Prioridade inicial de uma nova ocorrência.
+- Permissões detalhadas por tabela e relacionamento.
+- Campos específicos de auditoria e histórico.
+- Estratégia para armazenar os metadados das imagens.
