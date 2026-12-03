@@ -21,3 +21,20 @@ export function createAppwriteServerClient() {
     .setProject(getServerEnv("NEXT_PUBLIC_APPWRITE_PROJECT_ID"))
     .setKey(getServerEnv("APPWRITE_API_KEY"));
 }
+
+export function createAppwritePublicServerClient() {
+  return new Client()
+    .setEndpoint(getServerEnv("NEXT_PUBLIC_APPWRITE_ENDPOINT"))
+    .setProject(getServerEnv("NEXT_PUBLIC_APPWRITE_PROJECT_ID"));
+}
+
+export function createAppwriteSessionClient(session: string) {
+  return new Client()
+    .setEndpoint(getServerEnv("NEXT_PUBLIC_APPWRITE_ENDPOINT"))
+    .setProject(getServerEnv("NEXT_PUBLIC_APPWRITE_PROJECT_ID"))
+    .setSession(session);
+}
+
+export function getAppwriteProjectId() {
+  return getServerEnv("NEXT_PUBLIC_APPWRITE_PROJECT_ID");
+}

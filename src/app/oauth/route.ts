@@ -1,0 +1,53 @@
+import { Account } from "node-appwrite";
+import { NextRequest, NextResponse } from "next/server";
+
+import {
+  authSessionCookieName,
+  getLoginUrl,
+  getSessionCookieOptions,
+  oauthStateCookieName,
+} from "@/lib/auth";
+import {
+  createAppwriteServerClient,
+  createAppwriteSessionClient,
+} from "@/lib/appwrite/server";
+import { ensurePersonForUser } from "@/server/people-repository";
+
+export async function GET(request: NextRequest) {
+  const origin = request.nextUrl.origin;
+  const searchParams = request.nextUrl.searchParams;
+  const userId = searchParams.get("userId");
+  const secret = searchParams.get("secret");
+  const returnedState = searchParams.get("state");
+  const storedState = request.cookies.get(oauthStateCookieName)?.value;
+
+  if (!userId || !secret || !returnedState || returnedState !== storedState) {
+    return NextResponse.redirect(getLoginUrl(origin, "invalid_oauth_state"));
+  }
+
+  try {
+    const account = new Account(createAppwriteServerClient());
+    const session = await account.createSession({ userId, secret });
+    const user = await new Account(
+      createAppwriteSessionClient(session.secret),
+    ).get();
+    await ensurePersonForUser({
+      userId: user.$id,
+      name: user.name || user.email,
+      email: user.email,
+    });
+
+    const response = NextResponse.redirect(new URL("/", origin));
+
+    response.cookies.set(
+      authSessionCookieName,
+      session.secret,
+      getSessionCookieOptions(session.expire),
+    );
+    response.cookies.delete(oauthStateCookieName);
+
+    return response;
+  } catch {
+    return NextResponse.redirect(getLoginUrl(origin, "oauth_callback_failed"));
+  }
+}

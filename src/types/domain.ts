@@ -32,3 +32,17 @@ export interface Occurrence {
   priority: OccurrencePriority;
   status: OccurrenceStatus;
 }
+
+export const userRoles = ["admin", "user"] as const;
+export type UserRole = (typeof userRoles)[number];
+
+export interface Person {
+  id: string;
+  userId: string;
+  name: string;
+  email: string;
+  role: UserRole;
+  active: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
