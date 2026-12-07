@@ -7,9 +7,14 @@ import {
   getOAuthCallbackUrl,
   oauthStateCookieName,
 } from "@/lib/auth";
+import { isAuthRequired } from "@/lib/auth-config";
 import { createAppwritePublicServerClient } from "@/lib/appwrite/server";
 
 export async function GET(request: NextRequest) {
+  if (!isAuthRequired()) {
+    return NextResponse.redirect(new URL("/", request.nextUrl.origin));
+  }
+
   const state = randomUUID();
   const origin = request.nextUrl.origin;
   const account = new Account(createAppwritePublicServerClient());

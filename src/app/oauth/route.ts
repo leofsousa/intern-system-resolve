@@ -7,6 +7,7 @@ import {
   getSessionCookieOptions,
   oauthStateCookieName,
 } from "@/lib/auth";
+import { isAuthRequired } from "@/lib/auth-config";
 import {
   createAppwriteServerClient,
   createAppwriteSessionClient,
@@ -14,6 +15,10 @@ import {
 import { ensurePersonForUser } from "@/server/people-repository";
 
 export async function GET(request: NextRequest) {
+  if (!isAuthRequired()) {
+    return NextResponse.redirect(new URL("/", request.nextUrl.origin));
+  }
+
   const origin = request.nextUrl.origin;
   const searchParams = request.nextUrl.searchParams;
   const userId = searchParams.get("userId");

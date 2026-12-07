@@ -5,11 +5,16 @@ import {
   authSessionCookieName,
   getLoginUrl,
 } from "@/lib/auth";
+import { isAuthRequired } from "@/lib/auth-config";
 import { createAppwriteSessionClient } from "@/lib/appwrite/server";
 
 export async function POST(request: NextRequest) {
   const session = request.cookies.get(authSessionCookieName)?.value;
-  const response = NextResponse.redirect(getLoginUrl(request.nextUrl.origin));
+  const response = NextResponse.redirect(
+    isAuthRequired()
+      ? getLoginUrl(request.nextUrl.origin)
+      : new URL("/", request.nextUrl.origin),
+  );
 
   response.cookies.delete(authSessionCookieName);
 

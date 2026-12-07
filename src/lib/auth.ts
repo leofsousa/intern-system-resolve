@@ -2,11 +2,11 @@ import { Account, Models } from "node-appwrite";
 import { cookies } from "next/headers";
 
 import { createAppwriteSessionClient } from "@/lib/appwrite/server";
+import { authSessionCookieName, isAuthRequired } from "@/lib/auth-config";
 import { getPersonByUserId } from "@/server/people-repository";
 import type { Person } from "@/types/domain";
 
-export const authSessionCookieName = "intern-resolve-session";
-export const oauthStateCookieName = "intern-resolve-oauth-state";
+export { authSessionCookieName, oauthStateCookieName } from "@/lib/auth-config";
 
 export type AuthUser = Models.User<Models.Preferences>;
 
@@ -45,7 +45,11 @@ export async function getCurrentAuthContext(): Promise<AuthContext | null> {
   return { user, person };
 }
 
-export async function requireAuth() {
+export async function requireAuth(): Promise<AuthContext | null> {
+  if (!isAuthRequired()) {
+    return null;
+  }
+
   const context = await getCurrentAuthContext();
   if (!context) {
     throw new Error("UNAUTHORIZED");
@@ -53,9 +57,13 @@ export async function requireAuth() {
   return context;
 }
 
-export async function requireAdmin() {
+export async function requireAdmin(): Promise<AuthContext | null> {
+  if (!isAuthRequired()) {
+    return null;
+  }
+
   const context = await requireAuth();
-  if (context.person.role !== "admin") {
+  if (!context || context.person.role !== "admin") {
     throw new Error("FORBIDDEN");
   }
   return context;

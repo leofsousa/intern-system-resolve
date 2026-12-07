@@ -250,7 +250,7 @@ FASE 03 — GERENCIAMENTO DE COLABORADORES
 Objetivo: permitir ao gestor visualizar e administrar as contas dos usuários.
 TASK-007 — Criar página de colaboradores
 Prioridade: Alta
-Status: TO DO
+Status: IN PROGRESS
 Implementação
 Criar item Colaboradores na navegação exclusiva do gestor.
 Criar página de listagem.
@@ -277,7 +277,7 @@ Verificar se a página não aparece na navegação do colaborador.
 Critério de aceitação: gestor consegue consultar todas as contas cadastradas e acessar a administração individual dos usuários.
 TASK-008 — Criar gerenciamento de colaboradores
 Prioridade: Alta
-Status: TO DO
+Status: IN PROGRESS
 Implementação
 Criar visualização individual do colaborador.
 Permitir edição de informações pessoais.
@@ -1022,7 +1022,8 @@ Objetivo final: entregar um sistema funcional de gestão de ocorrências de TI, 
 
 ## Decisões e dúvidas
 
-- 
+- 2026-12-07: O primeiro fluxo de colaboradores usa criação direta pelo gestor (nome, e-mail, senha e perfil admin), com autenticação e senha delegadas ao Appwrite. Convites por e-mail permanecem na TASK-006 e não foram antecipados.
+
 
 ## Critérios gerais de aceite
 

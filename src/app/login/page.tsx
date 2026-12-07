@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 
 import { PasswordInput } from "@/components/auth/password-input";
 import { getCurrentUser } from "@/lib/auth";
+import { isAuthRequired } from "@/lib/auth-config";
 
 export const instant = false;
 
@@ -23,6 +24,10 @@ const errorMessages: Record<string, string> = {
 };
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
+  if (!isAuthRequired()) {
+    redirect("/");
+  }
+
   const user = await getCurrentUser();
   if (user) {
     redirect("/");

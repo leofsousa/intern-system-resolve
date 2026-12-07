@@ -6,6 +6,7 @@ import {
   getLoginUrl,
   getSessionCookieOptions,
 } from "@/lib/auth";
+import { isAuthRequired } from "@/lib/auth-config";
 import {
   createAppwriteServerClient,
   createAppwriteSessionClient,
@@ -13,6 +14,10 @@ import {
 import { ensurePersonForUser } from "@/server/people-repository";
 
 export async function POST(request: NextRequest) {
+  if (!isAuthRequired()) {
+    return NextResponse.redirect(new URL("/", request.nextUrl.origin));
+  }
+
   const formData = await request.formData();
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
