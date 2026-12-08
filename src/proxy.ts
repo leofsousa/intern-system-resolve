@@ -15,10 +15,6 @@ export function proxy(request: NextRequest) {
   }
 
   if (pathname === "/login" || pathname === "/oauth") {
-    if (pathname === "/login" && request.cookies.has(authSessionCookieName)) {
-      return NextResponse.redirect(new URL("/", request.url));
-    }
-
     return NextResponse.next();
   }
 

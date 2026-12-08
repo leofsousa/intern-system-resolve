@@ -1,8 +1,7 @@
 import { connection } from "next/server";
-import { redirect } from "next/navigation";
 
 import { AppShell } from "@/components/layout/app-shell";
-import { requireAdmin } from "@/lib/auth";
+import { requireAdminOrRedirect } from "@/lib/auth";
 import { listPeople } from "@/server/people-repository";
 
 import {
@@ -18,7 +17,8 @@ type PeoplePageProps = {
 
 const statusMessages: Record<string, { tone: "success" | "error"; text: string }> = {
   created: { tone: "success", text: "Acesso criado com sucesso." },
-  updated: { tone: "success", text: "Cargo do usuário atualizado." },
+  updated: { tone: "success", text: "Dados do usuário atualizados com sucesso." },
+  deleted: { tone: "success", text: "Usuário excluído com sucesso." },
   email_exists: { tone: "error", text: "Já existe um usuário com este e-mail." },
   invalid_data: {
     tone: "error",
@@ -26,7 +26,11 @@ const statusMessages: Record<string, { tone: "success" | "error"; text: string }
   },
   last_admin: {
     tone: "error",
-    text: "Não é possível remover ou desativar o último administrador ativo.",
+    text: "Não é possível remover, desativar ou excluir o último administrador ativo.",
+  },
+  cannot_delete_self: {
+    tone: "error",
+    text: "Não é possível excluir o usuário atualmente conectado.",
   },
   operation_failed: {
     tone: "error",
@@ -37,14 +41,7 @@ const statusMessages: Record<string, { tone: "success" | "error"; text: string }
 export default async function PeoplePage({ searchParams }: PeoplePageProps) {
   await connection();
 
-  try {
-    await requireAdmin();
-  } catch (error) {
-    if (error instanceof Error && error.message === "UNAUTHORIZED") {
-      redirect("/login");
-    }
-    redirect("/");
-  }
+  const authContext = await requireAdminOrRedirect();
 
   const [{ status }, people] = await Promise.all([searchParams, listPeople()]);
   const feedback = status ? statusMessages[status] : undefined;
@@ -59,8 +56,12 @@ export default async function PeoplePage({ searchParams }: PeoplePageProps) {
   );
 
   return (
-    <AppShell>
-      <PeopleClient people={peopleForClient} feedback={feedback} />
+    <AppShell pageTitle="Colaboradores">
+      <PeopleClient
+        people={peopleForClient}
+        feedback={feedback}
+        currentPersonId={authContext?.person.id}
+      />
     </AppShell>
   );
 }

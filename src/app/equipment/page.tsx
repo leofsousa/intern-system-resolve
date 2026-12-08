@@ -1,6 +1,14 @@
-import { PlaceholderPage } from "@/components/layout/placeholder-page";
+import { connection } from "next/server";
 
-export default function EquipmentPage() {
+import { PlaceholderPage } from "@/components/layout/placeholder-page";
+import { requireAdminOrRedirect } from "@/lib/auth";
+
+export const instant = false;
+
+export default async function EquipmentPage() {
+  await connection();
+  await requireAdminOrRedirect();
+
   return (
     <PlaceholderPage
       title="Equipamentos"

@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import {
   authSessionCookieName,
   getLoginUrl,
+  getSafeRedirectPath,
   getSessionCookieOptions,
 } from "@/lib/auth";
 import { isAuthRequired } from "@/lib/auth-config";
@@ -15,16 +16,20 @@ import { ensurePersonForUser } from "@/server/people-repository";
 
 export async function POST(request: NextRequest) {
   if (!isAuthRequired()) {
-    return NextResponse.redirect(new URL("/", request.nextUrl.origin));
+    return NextResponse.redirect(new URL("/", request.nextUrl.origin), 303);
   }
 
   const formData = await request.formData();
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
+  const nextPath = getSafeRedirectPath(String(formData.get("next") ?? ""));
   const origin = request.nextUrl.origin;
 
   if (!email || !password) {
-    return NextResponse.redirect(getLoginUrl(origin, "missing_credentials"));
+    return NextResponse.redirect(
+      getLoginUrl(origin, "missing_credentials"),
+      303,
+    );
   }
 
   try {
@@ -35,17 +40,28 @@ export async function POST(request: NextRequest) {
       throw new Error("APPWRITE_SESSION_SECRET_MISSING");
     }
 
-    const user = await new Account(
+    const sessionAccount = new Account(
       createAppwriteSessionClient(session.secret),
-    ).get();
+    );
+    const user = await sessionAccount.get();
 
-    await ensurePersonForUser({
+    const person = await ensurePersonForUser({
       userId: user.$id,
       name: user.name || user.email,
       email: user.email,
     });
 
-    const response = NextResponse.redirect(new URL("/", origin));
+    if (!person.active) {
+      await sessionAccount
+        .deleteSession({ sessionId: "current" })
+        .catch(() => {});
+      return NextResponse.redirect(
+        getLoginUrl(origin, "account_inactive"),
+        303,
+      );
+    }
+
+    const response = NextResponse.redirect(new URL(nextPath, origin), 303);
     response.cookies.set(
       authSessionCookieName,
       session.secret,
@@ -63,16 +79,29 @@ export async function POST(request: NextRequest) {
       (error.type === "general_unauthorized_scope" ||
         error.type === "missing_scope")
     ) {
-      return NextResponse.redirect(getLoginUrl(origin, "auth_config"));
+      return NextResponse.redirect(getLoginUrl(origin, "auth_config"), 303);
     }
 
     if (
       error instanceof AppwriteException &&
       error.type === "user_password_auth_disabled"
     ) {
-      return NextResponse.redirect(getLoginUrl(origin, "password_disabled"));
+      return NextResponse.redirect(
+        getLoginUrl(origin, "password_disabled"),
+        303,
+      );
     }
 
-    return NextResponse.redirect(getLoginUrl(origin, "invalid_credentials"));
+    if (error instanceof AppwriteException && error.type === "user_blocked") {
+      return NextResponse.redirect(
+        getLoginUrl(origin, "account_inactive"),
+        303,
+      );
+    }
+
+    return NextResponse.redirect(
+      getLoginUrl(origin, "invalid_credentials"),
+      303,
+    );
   }
 }

@@ -1,19 +1,20 @@
-import Link from "next/link";
+import { connection } from "next/server";
 import { redirect } from "next/navigation";
 
 import { PasswordInput } from "@/components/auth/password-input";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentAuthContext, getSafeRedirectPath } from "@/lib/auth";
 import { isAuthRequired } from "@/lib/auth-config";
 
 export const instant = false;
 
 type LoginPageProps = {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; next?: string }>;
 };
 
 const errorMessages: Record<string, string> = {
   missing_credentials: "Informe seu e-mail e sua senha.",
   invalid_credentials: "E-mail ou senha inválidos.",
+  account_inactive: "Seu acesso está bloqueado. Procure um administrador.",
   auth_config:
     "A autenticação do servidor não está configurada. Verifique a permissão sessions.write da API Key.",
   password_disabled: "O login por e-mail e senha está desabilitado no Appwrite.",
@@ -24,16 +25,20 @@ const errorMessages: Record<string, string> = {
 };
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
+  await connection();
+
   if (!isAuthRequired()) {
     redirect("/");
   }
 
-  const user = await getCurrentUser();
-  if (user) {
-    redirect("/");
+  const { error, next } = await searchParams;
+  const nextPath = getSafeRedirectPath(next);
+
+  const authContext = await getCurrentAuthContext();
+  if (authContext) {
+    redirect(nextPath);
   }
 
-  const { error } = await searchParams;
   const errorMessage = error ? errorMessages[error] : undefined;
 
   return (
@@ -71,6 +76,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         )}
 
         <form action="/api/auth/login" method="post" className="mt-8 space-y-4">
+          <input type="hidden" name="next" value={nextPath} />
           <div>
             <label
               htmlFor="email"
@@ -116,13 +122,6 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         >
           Continuar com Google
         </a>
-
-        <Link
-          href="/"
-          className="mt-4 block text-center text-sm font-medium text-slate-500 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white"
-        >
-          Voltar para a página inicial
-        </Link>
       </section>
     </main>
   );

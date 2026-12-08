@@ -3,16 +3,22 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import type { UserRole } from "@/types/domain";
+
 const navigationItems = [
-  { href: "/", label: "Visão geral", icon: "⌂" },
-  { href: "/occurrences", label: "Ocorrências", icon: "▣" },
-  { href: "/equipment", label: "Equipamentos", icon: "▤" },
-  { href: "/people", label: "Colaboradores", icon: "♙" },
-  { href: "/reports", label: "Relatórios", icon: "◫" },
+  { href: "/", label: "Visão geral", icon: "⌂", adminOnly: false },
+  { href: "/occurrences", label: "Ocorrências", icon: "▣", adminOnly: false },
+  { href: "/equipment", label: "Equipamentos", icon: "▤", adminOnly: true },
+  { href: "/people", label: "Colaboradores", icon: "♙", adminOnly: true },
+  { href: "/reports", label: "Relatórios", icon: "◫", adminOnly: true },
 ];
 
-export function Sidebar() {
+export function Sidebar({ role = "user" }: { role?: UserRole }) {
   const pathname = usePathname();
+  const isAdmin = role === "admin";
+  const visibleItems = isAdmin
+    ? navigationItems
+    : navigationItems.filter((item) => !item.adminOnly);
 
   return (
     <aside className="flex w-full shrink-0 flex-col border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 md:min-h-screen md:w-64 md:border-r md:border-b-0">
@@ -32,7 +38,7 @@ export function Sidebar() {
         <p className="hidden px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400 md:block">
           Menu principal
         </p>
-        {navigationItems.map((item) => {
+        {visibleItems.map((item) => {
           const isActive =
             item.href === "/"
               ? pathname === "/"
@@ -60,9 +66,13 @@ export function Sidebar() {
 
       <div className="mt-auto hidden border-t border-slate-100 p-4 dark:border-slate-800 md:block">
         <div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800">
-          <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">Próximo passo</p>
+          <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+            Perfil de acesso
+          </p>
           <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">
-            Conectar autenticação e permissões do Appwrite.
+            {isAdmin
+              ? "Administrador: acesso completo ao menu e gestão."
+              : "Usuário: acesso à visão geral e ocorrências."}
           </p>
         </div>
       </div>

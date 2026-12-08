@@ -1,6 +1,14 @@
-import { PlaceholderPage } from "@/components/layout/placeholder-page";
+import { connection } from "next/server";
 
-export default function ReportsPage() {
+import { PlaceholderPage } from "@/components/layout/placeholder-page";
+import { requireAdminOrRedirect } from "@/lib/auth";
+
+export const instant = false;
+
+export default async function ReportsPage() {
+  await connection();
+  await requireAdminOrRedirect();
+
   return (
     <PlaceholderPage
       title="Relatórios"

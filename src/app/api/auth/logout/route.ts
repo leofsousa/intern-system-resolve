@@ -14,6 +14,7 @@ export async function POST(request: NextRequest) {
     isAuthRequired()
       ? getLoginUrl(request.nextUrl.origin)
       : new URL("/", request.nextUrl.origin),
+    303,
   );
 
   response.cookies.delete(authSessionCookieName);

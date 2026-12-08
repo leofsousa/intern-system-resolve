@@ -1,4 +1,4 @@
-import { ID, Models, Query, TablesDB, Users } from "node-appwrite";
+import { AppwriteException, ID, Models, Query, TablesDB, Users } from "node-appwrite";
 
 import { createAppwriteServerClient } from "@/lib/appwrite/server";
 import type { Person, UserRole } from "@/types/domain";
@@ -194,4 +194,24 @@ export async function updatePerson(id: string, input: UpdatePersonInput) {
 
 export async function updatePersonRole(id: string, role: UserRole) {
   return updatePerson(id, { role });
+}
+
+export async function deletePersonAccess(id: string) {
+  const currentPerson = await getPersonById(id);
+
+  // Remove the Appwrite Auth account first so the user cannot sign in again
+  // and recreate a profile row via ensurePersonForUser.
+  try {
+    await getUsers().delete({ userId: currentPerson.userId });
+  } catch (error) {
+    if (!(error instanceof AppwriteException && error.code === 404)) {
+      throw error;
+    }
+  }
+
+  await getTablesDb().deleteRow({
+    databaseId,
+    tableId,
+    rowId: id,
+  });
 }

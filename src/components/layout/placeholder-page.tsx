@@ -8,7 +8,7 @@ export function PlaceholderPage({
   description: string;
 }) {
   return (
-    <AppShell>
+    <AppShell pageTitle={title}>
       <div className="mx-auto flex min-h-[60vh] w-full max-w-3xl items-center justify-center">
         <section className="w-full rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center dark:border-slate-700 dark:bg-slate-900">
           <p className="text-sm font-medium text-blue-600">Em construção</p>

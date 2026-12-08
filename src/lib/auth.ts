@@ -1,8 +1,13 @@
 import { Account, Models } from "node-appwrite";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 
 import { createAppwriteSessionClient } from "@/lib/appwrite/server";
-import { authSessionCookieName, isAuthRequired } from "@/lib/auth-config";
+import {
+  authSessionCookieName,
+  isAdminRoleEnforced,
+  isAuthRequired,
+} from "@/lib/auth-config";
 import { getPersonByUserId } from "@/server/people-repository";
 import type { Person } from "@/types/domain";
 
@@ -63,10 +68,48 @@ export async function requireAdmin(): Promise<AuthContext | null> {
   }
 
   const context = await requireAuth();
-  if (!context || context.person.role !== "admin") {
+  if (!context) {
     throw new Error("FORBIDDEN");
   }
+
+  if (isAdminRoleEnforced() && context.person.role !== "admin") {
+    throw new Error("FORBIDDEN");
+  }
+
   return context;
+}
+
+export async function requireAuthOrRedirect(): Promise<AuthContext | null> {
+  try {
+    return await requireAuth();
+  } catch {
+    redirect("/login");
+  }
+}
+
+export async function requireAdminOrRedirect(): Promise<AuthContext | null> {
+  try {
+    return await requireAdmin();
+  } catch (error) {
+    if (error instanceof Error && error.message === "UNAUTHORIZED") {
+      redirect("/login");
+    }
+    redirect("/");
+  }
+}
+
+export function getSafeRedirectPath(nextPath?: string | null) {
+  if (
+    !nextPath ||
+    !nextPath.startsWith("/") ||
+    nextPath.startsWith("//") ||
+    nextPath === "/login" ||
+    nextPath.startsWith("/login?")
+  ) {
+    return "/";
+  }
+
+  return nextPath;
 }
 
 export function getSessionCookieOptions(expiresAt?: string) {

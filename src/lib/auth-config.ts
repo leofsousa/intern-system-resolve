@@ -2,9 +2,17 @@ export const authSessionCookieName = "intern-resolve-session";
 export const oauthStateCookieName = "intern-resolve-oauth-state";
 
 /**
- * Authentication is intentionally opt-in while the login flow is being finished.
- * Set AUTH_REQUIRED=true before exposing the application outside local development.
+ * Authentication is enabled by default.
+ * Set AUTH_REQUIRED=false only for isolated local UI development without Appwrite sessions.
  */
 export function isAuthRequired() {
-  return process.env.AUTH_REQUIRED === "true";
+  return process.env.AUTH_REQUIRED !== "false";
+}
+
+/**
+ * Temporarily disabled so authenticated accounts use the full admin view during testing.
+ * Change back to `true` once the test account is promoted to admin.
+ */
+export function isAdminRoleEnforced() {
+  return false;
 }

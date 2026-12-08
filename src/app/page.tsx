@@ -1,5 +1,10 @@
-import { AppShell } from "@/components/layout/app-shell";
 import Link from "next/link";
+import { connection } from "next/server";
+
+import { AppShell } from "@/components/layout/app-shell";
+import { requireAuthOrRedirect } from "@/lib/auth";
+
+export const instant = false;
 
 const summaryCards = [
   {
@@ -22,9 +27,12 @@ const summaryCards = [
   },
 ];
 
-export default function Home() {
+export default async function Home() {
+  await connection();
+  await requireAuthOrRedirect();
+
   return (
-    <AppShell>
+    <AppShell pageTitle="Visão geral">
       <div className="mx-auto w-full max-w-7xl">
         <section className="mb-8 rounded-2xl bg-slate-900 p-6 text-white shadow-sm dark:bg-slate-800 md:p-8">
           <p className="mb-3 text-sm font-medium text-blue-300">

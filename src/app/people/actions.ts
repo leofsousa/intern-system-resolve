@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import {
   createPersonAccess,
+  deletePersonAccess,
   getPersonById,
   listPeople,
   updatePerson,
@@ -54,6 +55,10 @@ export async function createPersonAccessAction(formData: FormData) {
     redirectToPeople("invalid_data");
   }
 
+  if (!fields.password) {
+    redirectToPeople("invalid_data");
+  }
+
   const role: UserRole = formData.get("admin") === "true" ? "admin" : "user";
 
   try {
@@ -77,6 +82,10 @@ export async function updatePersonAccessAction(formData: FormData) {
   try {
     fields = readAccountFields(formData);
   } catch {
+    redirectToPeople("invalid_data");
+  }
+
+  if (!fields.password) {
     redirectToPeople("invalid_data");
   }
 
@@ -116,4 +125,42 @@ export async function updatePersonAccessAction(formData: FormData) {
   }
 
   redirectToPeople("updated");
+}
+
+export async function deletePersonAccessAction(formData: FormData) {
+  const authContext = await requireAdmin();
+
+  const personId = String(formData.get("personId") ?? "");
+  if (!personId) {
+    redirectToPeople("invalid_data");
+  }
+
+  if (authContext && authContext.person.id === personId) {
+    redirectToPeople("cannot_delete_self");
+  }
+
+  let currentPerson;
+  try {
+    currentPerson = await getPersonById(personId);
+  } catch (error) {
+    redirectToPeople(getErrorStatus(error));
+  }
+
+  if (currentPerson.active && currentPerson.role === "admin") {
+    const activeAdminCount = (await listPeople()).filter(
+      (person) => person.active && person.role === "admin",
+    ).length;
+
+    if (activeAdminCount <= 1) {
+      redirectToPeople("last_admin");
+    }
+  }
+
+  try {
+    await deletePersonAccess(personId);
+  } catch (error) {
+    redirectToPeople(getErrorStatus(error));
+  }
+
+  redirectToPeople("deleted");
 }

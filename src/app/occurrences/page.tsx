@@ -1,6 +1,14 @@
-import { PlaceholderPage } from "@/components/layout/placeholder-page";
+import { connection } from "next/server";
 
-export default function OccurrencesPage() {
+import { PlaceholderPage } from "@/components/layout/placeholder-page";
+import { requireAuthOrRedirect } from "@/lib/auth";
+
+export const instant = false;
+
+export default async function OccurrencesPage() {
+  await connection();
+  await requireAuthOrRedirect();
+
   return (
     <PlaceholderPage
       title="Ocorrências"

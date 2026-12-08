@@ -33,14 +33,22 @@ export async function GET(request: NextRequest) {
   try {
     const account = new Account(createAppwriteServerClient());
     const session = await account.createSession({ userId, secret });
-    const user = await new Account(
+    const sessionAccount = new Account(
       createAppwriteSessionClient(session.secret),
-    ).get();
-    await ensurePersonForUser({
+    );
+    const user = await sessionAccount.get();
+    const person = await ensurePersonForUser({
       userId: user.$id,
       name: user.name || user.email,
       email: user.email,
     });
+
+    if (!person.active) {
+      await sessionAccount
+        .deleteSession({ sessionId: "current" })
+        .catch(() => {});
+      return NextResponse.redirect(getLoginUrl(origin, "account_inactive"));
+    }
 
     const response = NextResponse.redirect(new URL("/", origin));
 
