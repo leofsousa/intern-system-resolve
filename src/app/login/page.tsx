@@ -14,6 +14,8 @@ type LoginPageProps = {
 const errorMessages: Record<string, string> = {
   missing_credentials: "Informe seu e-mail e sua senha.",
   invalid_credentials: "E-mail ou senha inválidos.",
+  login_failed:
+    "Não foi possível concluir o login no servidor. Verifique a configuração do Appwrite.",
   account_inactive: "Seu acesso está bloqueado. Procure um administrador.",
   auth_config:
     "A autenticação do servidor não está configurada. Verifique a permissão sessions.write da API Key.",

@@ -1,6 +1,7 @@
 "use server";
 
 import { AppwriteException } from "node-appwrite";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { requireAdmin } from "@/lib/auth";
@@ -18,8 +19,30 @@ function redirectToPeople(status: string): never {
 }
 
 function getErrorStatus(error: unknown) {
-  if (error instanceof AppwriteException && error.code === 409) {
-    return "email_exists";
+  if (process.env.NODE_ENV !== "production") {
+    console.error("Erro na ação de colaboradores:", error);
+  }
+
+  if (error instanceof AppwriteException) {
+    if (error.code === 409) {
+      return "email_exists";
+    }
+
+    if (
+      error.type === "general_unauthorized_scope" ||
+      error.type === "missing_scope"
+    ) {
+      return "missing_scope";
+    }
+
+    if (
+      error.type === "user_password_mismatch" ||
+      error.type === "password_recently_used" ||
+      error.type === "password_personal_data" ||
+      (error.code === 400 && error.message.toLowerCase().includes("password"))
+    ) {
+      return "invalid_password";
+    }
   }
 
   return "operation_failed";
@@ -55,10 +78,6 @@ export async function createPersonAccessAction(formData: FormData) {
     redirectToPeople("invalid_data");
   }
 
-  if (!fields.password) {
-    redirectToPeople("invalid_data");
-  }
-
   const role: UserRole = formData.get("admin") === "true" ? "admin" : "user";
 
   try {
@@ -67,6 +86,7 @@ export async function createPersonAccessAction(formData: FormData) {
     redirectToPeople(getErrorStatus(error));
   }
 
+  revalidatePath("/people");
   redirectToPeople("created");
 }
 
@@ -82,10 +102,6 @@ export async function updatePersonAccessAction(formData: FormData) {
   try {
     fields = readAccountFields(formData);
   } catch {
-    redirectToPeople("invalid_data");
-  }
-
-  if (!fields.password) {
     redirectToPeople("invalid_data");
   }
 
@@ -124,6 +140,7 @@ export async function updatePersonAccessAction(formData: FormData) {
     redirectToPeople(getErrorStatus(error));
   }
 
+  revalidatePath("/people");
   redirectToPeople("updated");
 }
 
@@ -162,5 +179,6 @@ export async function deletePersonAccessAction(formData: FormData) {
     redirectToPeople(getErrorStatus(error));
   }
 
+  revalidatePath("/people");
   redirectToPeople("deleted");
 }

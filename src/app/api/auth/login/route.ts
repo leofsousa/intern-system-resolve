@@ -99,9 +99,16 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    return NextResponse.redirect(
-      getLoginUrl(origin, "invalid_credentials"),
-      303,
-    );
+    if (
+      error instanceof AppwriteException &&
+      (error.code === 401 || error.type === "user_invalid_credentials")
+    ) {
+      return NextResponse.redirect(
+        getLoginUrl(origin, "invalid_credentials"),
+        303,
+      );
+    }
+
+    return NextResponse.redirect(getLoginUrl(origin, "login_failed"), 303);
   }
 }

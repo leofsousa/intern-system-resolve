@@ -10,9 +10,8 @@ export function isAuthRequired() {
 }
 
 /**
- * Temporarily disabled so authenticated accounts use the full admin view during testing.
- * Change back to `true` once the test account is promoted to admin.
+ * Role-based menu and route restrictions are enforced for admin-only features.
  */
 export function isAdminRoleEnforced() {
-  return false;
+  return true;
 }

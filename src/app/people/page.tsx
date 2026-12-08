@@ -24,6 +24,14 @@ const statusMessages: Record<string, { tone: "success" | "error"; text: string }
     tone: "error",
     text: "Revise os dados informados. A senha deve ter ao menos 8 caracteres.",
   },
+  invalid_password: {
+    tone: "error",
+    text: "A senha informada foi rejeitada pelo Appwrite. Use ao menos 8 caracteres e evite senhas comuns.",
+  },
+  missing_scope: {
+    tone: "error",
+    text: "A API Key do Appwrite não tem permissão suficiente para gerenciar usuários ou tabela.",
+  },
   last_admin: {
     tone: "error",
     text: "Não é possível remover, desativar ou excluir o último administrador ativo.",

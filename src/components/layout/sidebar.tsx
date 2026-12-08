@@ -11,6 +11,7 @@ const navigationItems = [
   { href: "/equipment", label: "Equipamentos", icon: "▤", adminOnly: true },
   { href: "/people", label: "Colaboradores", icon: "♙", adminOnly: true },
   { href: "/reports", label: "Relatórios", icon: "◫", adminOnly: true },
+  { href: "/settings", label: "Configurações", icon: "⚙", adminOnly: false },
 ];
 
 export function Sidebar({ role = "user" }: { role?: UserRole }) {
@@ -72,7 +73,7 @@ export function Sidebar({ role = "user" }: { role?: UserRole }) {
           <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">
             {isAdmin
               ? "Administrador: acesso completo ao menu e gestão."
-              : "Usuário: acesso à visão geral e ocorrências."}
+              : "Usuário: acesso à visão geral, ocorrências e configurações."}
           </p>
         </div>
       </div>

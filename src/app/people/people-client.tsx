@@ -113,6 +113,47 @@ function ModalDialog({
   );
 }
 
+function AdminSwitchButton({
+  isAdmin,
+  personName,
+}: {
+  isAdmin: boolean;
+  personName: string;
+}) {
+  const { pending } = useFormStatus();
+
+  return (
+    <button
+      type="submit"
+      disabled={pending}
+      aria-pressed={isAdmin}
+      aria-label={`${isAdmin ? "Remover" : "Conceder"} cargo de administrador para ${personName}`}
+      className="group inline-flex items-center gap-3 rounded-full p-1 outline-none transition focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-60 dark:focus-visible:ring-offset-slate-900"
+    >
+      <span
+        className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
+          isAdmin ? "bg-blue-600" : "bg-slate-300 dark:bg-slate-700"
+        }`}
+      >
+        <span
+          className={`absolute top-1 left-0 size-4 rounded-full bg-white shadow-sm transition-transform ${
+            isAdmin ? "translate-x-6" : "translate-x-1"
+          }`}
+        />
+      </span>
+      <span
+        className={`w-14 text-left text-sm font-medium ${
+          isAdmin
+            ? "text-blue-700 dark:text-blue-300"
+            : "text-slate-500 dark:text-slate-400"
+        }`}
+      >
+        {isAdmin ? "Admin" : "Usuário"}
+      </span>
+    </button>
+  );
+}
+
 function AdminSwitch({ person }: { person: PeopleListItem }) {
   const isAdmin = person.role === "admin";
 
@@ -122,35 +163,8 @@ function AdminSwitch({ person }: { person: PeopleListItem }) {
       <input type="hidden" name="name" value={person.name} />
       <input type="hidden" name="email" value={person.email} />
       <input type="hidden" name="active" value={String(person.active)} />
-      <button
-        type="submit"
-        name="admin"
-        value={String(!isAdmin)}
-        aria-pressed={isAdmin}
-        aria-label={`${isAdmin ? "Remover" : "Conceder"} cargo de administrador para ${person.name}`}
-        className="group inline-flex items-center gap-3 rounded-full p-1 outline-none transition focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900"
-      >
-        <span
-          className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
-            isAdmin ? "bg-blue-600" : "bg-slate-300 dark:bg-slate-700"
-          }`}
-        >
-          <span
-            className={`absolute top-1 left-0 size-4 rounded-full bg-white shadow-sm transition-transform ${
-              isAdmin ? "translate-x-6" : "translate-x-1"
-            }`}
-          />
-        </span>
-        <span
-          className={`w-14 text-left text-sm font-medium ${
-            isAdmin
-              ? "text-blue-700 dark:text-blue-300"
-              : "text-slate-500 dark:text-slate-400"
-          }`}
-        >
-          {isAdmin ? "Admin" : "Usuário"}
-        </span>
-      </button>
+      <input type="hidden" name="admin" value={String(!isAdmin)} />
+      <AdminSwitchButton isAdmin={isAdmin} personName={person.name} />
     </form>
   );
 }
