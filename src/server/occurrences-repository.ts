@@ -1,4 +1,4 @@
-import { ID, Models, TablesDB } from "node-appwrite";
+import { ID, Models, Query, TablesDB } from "node-appwrite";
 
 import { createAppwriteServerClient } from "@/lib/appwrite/server";
 import type {
@@ -9,10 +9,6 @@ import type {
 
 const databaseId = "intern-system";
 const tableId = "occurrences";
-
-type OccurrenceRow = Models.Row & {
-  data: Occurrence;
-};
 
 export type CreateOccurrenceInput = {
   title: string;
@@ -36,10 +32,32 @@ function getTablesDb() {
   return new TablesDB(createAppwriteServerClient());
 }
 
+// As tabelas do Appwrite armazenam os atributos na raiz da linha,
+// não sob um objeto `data` aninhado.
+type OccurrenceRow = Models.Row & Omit<Occurrence, "id">;
+
 function toOccurrence(row: OccurrenceRow): Occurrence {
   return {
-    ...row.data,
     id: row.$id,
+    title: row.title,
+    category: row.category,
+    description: row.description,
+    equipmentId: row.equipmentId ?? null,
+    sector: row.sector ?? "operational",
+    createdById: row.createdById,
+    assignedToId: row.assignedToId ?? null,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+    resolvedAt: row.resolvedAt ?? null,
+    priority: row.priority,
+    status: row.status,
+  };
+}
+
+function monthRange(year: number, month: number) {
+  return {
+    start: new Date(Date.UTC(year, month - 1, 1)).toISOString(),
+    end: new Date(Date.UTC(year, month, 1)).toISOString(),
   };
 }
 
@@ -47,6 +65,24 @@ export async function listOccurrences() {
   const response = await getTablesDb().listRows({
     databaseId,
     tableId,
+  });
+
+  return response.rows.map((row) =>
+    toOccurrence(row as unknown as OccurrenceRow),
+  );
+}
+
+export async function listOccurrencesByMonth(year: number, month: number) {
+  const { start, end } = monthRange(year, month);
+
+  const response = await getTablesDb().listRows({
+    databaseId,
+    tableId,
+    queries: [
+      Query.greaterThanEqual("createdAt", start),
+      Query.lessThan("createdAt", end),
+      Query.orderDesc("createdAt"),
+    ],
   });
 
   return response.rows.map((row) =>
