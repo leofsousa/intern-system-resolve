@@ -11,6 +11,7 @@ import {
   toOccurrenceListItem,
 } from "@/lib/occurrences-helpers";
 import { listOccurrencesByMonth } from "@/server/occurrences-repository";
+import { listPeople } from "@/server/people-repository";
 
 export const instant = false;
 
@@ -32,12 +33,27 @@ export default async function OccurrencesPage({
   const selectedMonth = resolveSelectedMonth(month);
   const [year, monthNumber] = selectedMonth.split("-").map(Number);
 
-  const monthOccurrences = await listOccurrencesByMonth(year, monthNumber);
+  const [monthOccurrences, people] = await Promise.all([
+    listOccurrencesByMonth(year, monthNumber),
+    isAdmin ? listPeople() : Promise.resolve([]),
+  ]);
+
+  const authorsById = new Map(
+    people.map((person) => [
+      person.id,
+      { name: person.name, email: person.email },
+    ]),
+  );
 
   // Ocorrências da categoria "people" nunca são enviadas na listagem geral.
   const generalOccurrences = monthOccurrences
     .filter((occurrence) => occurrence.category !== "people")
-    .map(toOccurrenceListItem);
+    .map((occurrence) =>
+      toOccurrenceListItem(
+        occurrence,
+        isAdmin ? authorsById.get(occurrence.createdById) ?? null : null,
+      ),
+    );
 
   const peopleOccurrencesCount = isAdmin
     ? monthOccurrences.filter(

@@ -10,6 +10,7 @@ import {
   toOccurrenceListItem,
 } from "@/lib/occurrences-helpers";
 import { listOccurrencesByMonth } from "@/server/occurrences-repository";
+import { listPeople } from "@/server/people-repository";
 
 export const instant = false;
 
@@ -27,9 +28,26 @@ export default async function PeopleOccurrencesPage({
   const selectedMonth = resolveSelectedMonth(month);
   const [year, monthNumber] = selectedMonth.split("-").map(Number);
 
-  const peopleOccurrences = (await listOccurrencesByMonth(year, monthNumber))
+  const [monthOccurrences, people] = await Promise.all([
+    listOccurrencesByMonth(year, monthNumber),
+    listPeople(),
+  ]);
+
+  const authorsById = new Map(
+    people.map((person) => [
+      person.id,
+      { name: person.name, email: person.email },
+    ]),
+  );
+
+  const peopleOccurrences = monthOccurrences
     .filter((occurrence) => occurrence.category === "people")
-    .map(toOccurrenceListItem);
+    .map((occurrence) =>
+      toOccurrenceListItem(
+        occurrence,
+        authorsById.get(occurrence.createdById) ?? null,
+      ),
+    );
 
   const feedback = status ? occurrenceStatusMessages[status] : undefined;
 

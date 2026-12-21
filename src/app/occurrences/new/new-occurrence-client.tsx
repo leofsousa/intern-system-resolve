@@ -169,6 +169,23 @@ export function NewOccurrenceClient() {
               />
             </div>
 
+            <label className="flex items-start gap-3 rounded-lg border border-slate-200 px-4 py-3 text-sm dark:border-slate-700">
+              <input
+                name="alreadyResolved"
+                type="checkbox"
+                value="true"
+                className="mt-0.5 size-4 accent-emerald-600"
+              />
+              <span>
+                <span className="block font-medium text-slate-800 dark:text-slate-100">
+                  Ocorrência já resolvida
+                </span>
+                <span className="block text-xs text-slate-500 dark:text-slate-400">
+                  Marque esta opção para registrar algo que já foi solucionado (ex.: ocorrido em evento ou relatório).
+                </span>
+              </span>
+            </label>
+
             <div>
               <label
                 htmlFor="attachments"

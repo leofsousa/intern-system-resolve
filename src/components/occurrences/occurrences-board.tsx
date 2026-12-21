@@ -456,6 +456,19 @@ export function OccurrencesBoard({
                     {formatDate(selectedOccurrence.resolvedAt)}
                   </span>
                 </div>
+                {isAdmin && (
+                  <div className="col-span-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 dark:border-slate-800 dark:bg-slate-800/40">
+                    <span className="block font-medium text-slate-700 dark:text-slate-300">
+                      Criado por
+                    </span>
+                    <span className="mt-1 block text-slate-900 dark:text-slate-100">
+                      {selectedOccurrence.createdByName ?? "Usuário não identificado"}
+                      {selectedOccurrence.createdByEmail
+                        ? ` (${selectedOccurrence.createdByEmail})`
+                        : ""}
+                    </span>
+                  </div>
+                )}
               </div>
             </div>
 

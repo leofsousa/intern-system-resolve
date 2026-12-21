@@ -17,6 +17,7 @@ export type CreateOccurrenceInput = {
   equipmentId?: string | null;
   createdById: string;
   priority: OccurrencePriority;
+  status?: OccurrenceStatus;
 };
 
 export type UpdateOccurrenceInput = Partial<{
@@ -102,6 +103,7 @@ export async function getOccurrence(id: string) {
 
 export async function createOccurrence(input: CreateOccurrenceInput) {
   const now = new Date().toISOString();
+  const status: OccurrenceStatus = input.status ?? "open";
   const response = await getTablesDb().createRow({
     databaseId,
     tableId,
@@ -116,9 +118,9 @@ export async function createOccurrence(input: CreateOccurrenceInput) {
       assignedToId: null,
       createdAt: now,
       updatedAt: now,
-      resolvedAt: null,
+      resolvedAt: status === "resolved" ? now : null,
       priority: input.priority,
-      status: "open",
+      status,
     },
   });
 

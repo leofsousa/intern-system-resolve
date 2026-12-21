@@ -46,6 +46,7 @@ function readOccurrenceFields(formData: FormData) {
   const category = String(formData.get("category") ?? "");
   const description = String(formData.get("description") ?? "").trim();
   const priority = String(formData.get("priority") ?? "medium");
+  const status = formData.get("alreadyResolved") === "true" ? "resolved" : "open";
   const equipmentId =
     String(formData.get("equipmentId") ?? "").trim() || null;
 
@@ -66,6 +67,7 @@ function readOccurrenceFields(formData: FormData) {
     category: category as OccurrenceCategory,
     description,
     priority: priority as OccurrencePriority,
+    status: status as OccurrenceStatus,
     equipmentId,
   };
 }
@@ -94,6 +96,7 @@ export async function createOccurrenceAction(formData: FormData) {
     redirectToNewOccurrence("operation_failed");
   }
 
+  revalidatePath("/");
   revalidatePath("/occurrences");
   revalidatePath("/occurrences/people");
 
@@ -139,6 +142,7 @@ export async function updateOccurrenceStatusAction(formData: FormData) {
     redirectToOccurrences("operation_failed", returnPath, month);
   }
 
+  revalidatePath("/");
   revalidatePath("/occurrences");
   revalidatePath("/occurrences/people");
   redirectToOccurrences("updated", returnPath, month);

@@ -15,7 +15,10 @@ export type OccurrenceListItem = Pick<
   | "status"
   | "createdAt"
   | "resolvedAt"
->;
+> & {
+  createdByName?: string;
+  createdByEmail?: string;
+};
 
 export const categoryLabels: Record<OccurrenceCategory, string> = {
   people: "Pessoas",
@@ -99,7 +102,10 @@ export function formatDate(value: string | null | undefined) {
   return date.toLocaleDateString("pt-BR");
 }
 
-export function toOccurrenceListItem(occurrence: Occurrence): OccurrenceListItem {
+export function toOccurrenceListItem(
+  occurrence: Occurrence,
+  author?: { name: string; email: string } | null,
+): OccurrenceListItem {
   return {
     id: occurrence.id,
     title: occurrence.title,
@@ -109,6 +115,9 @@ export function toOccurrenceListItem(occurrence: Occurrence): OccurrenceListItem
     status: occurrence.status,
     createdAt: occurrence.createdAt,
     resolvedAt: occurrence.resolvedAt,
+    ...(author
+      ? { createdByName: author.name, createdByEmail: author.email }
+      : {}),
   };
 }
 
