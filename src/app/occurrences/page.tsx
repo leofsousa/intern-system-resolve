@@ -1,5 +1,6 @@
 import { connection } from "next/server";
 
+import { AppShell } from "@/components/layout/app-shell";
 import { requireAuthOrRedirect } from "@/lib/auth";
 import { listOccurrencesByMonth } from "@/server/occurrences-repository";
 import type { OccurrencePriority, OccurrenceStatus } from "@/types/domain";
@@ -126,7 +127,7 @@ export default async function OccurrencesPage({
   );
 
   return (
-    <main className="min-h-screen bg-slate-50 px-5 py-8 text-slate-950 dark:bg-slate-950 dark:text-slate-50 md:px-8">
+    <AppShell pageTitle="Ocorrências">
       <div className="mx-auto w-full max-w-6xl">
         <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
@@ -263,8 +264,9 @@ export default async function OccurrencesPage({
               Nenhuma ocorrência encontrada para este mês.
             </p>
           )}
-        </section>      </div>
-    </main>
+        </section>
+      </div>
+    </AppShell>
   );
 }
 

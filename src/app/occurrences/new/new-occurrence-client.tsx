@@ -18,8 +18,7 @@ export function NewOccurrenceClient() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-50 px-5 py-8 text-slate-950 dark:bg-slate-950 dark:text-slate-50 md:px-8">
-      <div className="mx-auto w-full max-w-4xl">
+    <div className="mx-auto w-full max-w-4xl">
         <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <Link
@@ -198,6 +197,5 @@ export function NewOccurrenceClient() {
           </div>
         </form>
       </div>
-    </main>
-  );
+    );
 }

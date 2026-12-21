@@ -1,5 +1,6 @@
 import { connection } from "next/server";
 
+import { AppShell } from "@/components/layout/app-shell";
 import { requireAuthOrRedirect } from "@/lib/auth";
 
 import { NewOccurrenceClient } from "./new-occurrence-client";
@@ -32,7 +33,7 @@ export default async function NewOccurrencesPage({
   const feedback = status ? statusMessages[status] : undefined;
 
   return (
-    <div className="min-h-screen bg-slate-50 px-5 py-8 text-slate-950 dark:bg-slate-950 dark:text-slate-50 md:px-8">
+    <AppShell pageTitle="Nova ocorrência">
       <div className="mx-auto w-full max-w-4xl">
         {feedback && (
           <div
@@ -49,6 +50,6 @@ export default async function NewOccurrencesPage({
 
         <NewOccurrenceClient />
       </div>
-    </div>
+    </AppShell>
   );
 }
