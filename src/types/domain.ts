@@ -1,4 +1,4 @@
-export const occurrenceCategories = ["people", "equipment"] as const;
+export const occurrenceCategories = ["people", "equipment", "horarios"] as const;
 export type OccurrenceCategory = (typeof occurrenceCategories)[number];
 
 export const occurrenceStatuses = [

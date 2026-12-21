@@ -1,13 +1,40 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { getCurrentAuthContext, requireAuth } from "@/lib/auth";
-import { createOccurrence } from "@/server/occurrences-repository";
-import type { OccurrenceCategory, OccurrencePriority } from "@/types/domain";
+import { requireAdmin, requireAuth } from "@/lib/auth";
+import { isAdminRoleEnforced, isAuthRequired } from "@/lib/auth-config";
+import {
+  createOccurrence,
+  updateOccurrence,
+} from "@/server/occurrences-repository";
+import {
+  occurrenceCategories,
+  occurrencePriorities,
+  occurrenceStatuses,
+  type OccurrenceCategory,
+  type OccurrencePriority,
+  type OccurrenceStatus,
+} from "@/types/domain";
 
-function redirectToOccurrences(status: string): never {
-  redirect(`/occurrences?${new URLSearchParams({ status }).toString()}`);
+function buildOccurrencesRedirectUrl(
+  basePath: "/occurrences" | "/occurrences/people",
+  params: { status: string; month?: string },
+) {
+  const search = new URLSearchParams({ status: params.status });
+  if (params.month && /^\d{4}-\d{2}$/.test(params.month)) {
+    search.set("month", params.month);
+  }
+  return `${basePath}?${search.toString()}`;
+}
+
+function redirectToOccurrences(
+  status: string,
+  basePath: "/occurrences" | "/occurrences/people" = "/occurrences",
+  month?: string,
+): never {
+  redirect(buildOccurrencesRedirectUrl(basePath, { status, month }));
 }
 
 function redirectToNewOccurrence(status: string): never {
@@ -22,15 +49,15 @@ function readOccurrenceFields(formData: FormData) {
   const equipmentId =
     String(formData.get("equipmentId") ?? "").trim() || null;
 
-  if (!title || !category || !description) {
+  if (title.length < 2 || title.length > 128 || !description) {
     throw new Error("invalid_data");
   }
 
-  if (category !== "people" && category !== "equipment") {
+  if (!occurrenceCategories.includes(category as OccurrenceCategory)) {
     throw new Error("invalid_data");
   }
 
-  if (priority !== "low" && priority !== "medium" && priority !== "high" && priority !== "critical") {
+  if (!occurrencePriorities.includes(priority as OccurrencePriority)) {
     throw new Error("invalid_data");
   }
 
@@ -44,7 +71,7 @@ function readOccurrenceFields(formData: FormData) {
 }
 
 export async function createOccurrenceAction(formData: FormData) {
-  await requireAuth();
+  const authContext = await requireAuth();
 
   let fields: ReturnType<typeof readOccurrenceFields>;
   try {
@@ -53,14 +80,66 @@ export async function createOccurrenceAction(formData: FormData) {
     redirectToNewOccurrence("invalid_data");
   }
 
-  const authContext = await getCurrentAuthContext();
   const createdById = authContext?.person.id ?? "local-dev";
+  const isAdmin = authContext
+    ? !isAdminRoleEnforced() || authContext.person.role === "admin"
+    : !isAuthRequired();
 
   try {
     await createOccurrence({ ...fields, createdById });
-  } catch {
+  } catch (error) {
+    if (process.env.NODE_ENV !== "production") {
+      console.error("Erro ao criar ocorrência:", error);
+    }
     redirectToNewOccurrence("operation_failed");
   }
 
-  redirectToOccurrences("created");
+  revalidatePath("/occurrences");
+  revalidatePath("/occurrences/people");
+
+  if (fields.category === "people") {
+    if (isAdmin) {
+      redirectToOccurrences("created", "/occurrences/people");
+    }
+    redirectToOccurrences("created_restricted", "/occurrences");
+  }
+
+  redirectToOccurrences("created", "/occurrences");
+}
+
+export async function updateOccurrenceStatusAction(formData: FormData) {
+  await requireAdmin();
+
+  const occurrenceId = String(formData.get("occurrenceId") ?? "").trim();
+  const status = String(formData.get("status") ?? "");
+  const returnPath =
+    formData.get("returnPath") === "/occurrences/people"
+      ? "/occurrences/people"
+      : "/occurrences";
+  const month = String(formData.get("month") ?? "").trim() || undefined;
+
+  if (
+    !occurrenceId ||
+    !occurrenceStatuses.includes(status as OccurrenceStatus)
+  ) {
+    redirectToOccurrences("invalid_data", returnPath, month);
+  }
+
+  const nextStatus = status as OccurrenceStatus;
+
+  try {
+    await updateOccurrence(occurrenceId, {
+      status: nextStatus,
+      resolvedAt: nextStatus === "resolved" ? new Date().toISOString() : null,
+    });
+  } catch (error) {
+    if (process.env.NODE_ENV !== "production") {
+      console.error("Erro ao atualizar ocorrência:", error);
+    }
+    redirectToOccurrences("operation_failed", returnPath, month);
+  }
+
+  revalidatePath("/occurrences");
+  revalidatePath("/occurrences/people");
+  redirectToOccurrences("updated", returnPath, month);
 }

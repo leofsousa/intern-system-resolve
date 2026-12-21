@@ -2,13 +2,29 @@
 
 import Link from "next/link";
 import { ChangeEvent, useState } from "react";
+import { useFormStatus } from "react-dom";
 
+import { categoryLabels, priorityLabels } from "@/lib/occurrences-helpers";
 import { occurrenceCategories, occurrencePriorities } from "@/types/domain";
 
 import { createOccurrenceAction } from "../actions";
 
 const inputClassName =
   "w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:border-slate-700 dark:bg-slate-950 dark:focus:ring-blue-950";
+
+function CreateOccurrenceButton() {
+  const { pending } = useFormStatus();
+
+  return (
+    <button
+      type="submit"
+      disabled={pending}
+      className="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-60"
+    >
+      {pending ? "Salvando..." : "Criar ocorrência"}
+    </button>
+  );
+}
 
 export function NewOccurrenceClient() {
   const [category, setCategory] = useState("");
@@ -25,7 +41,7 @@ export function NewOccurrenceClient() {
               href="/occurrences"
               className="text-sm font-medium text-blue-600 hover:text-blue-500 dark:text-blue-400"
             >
-              ← Voltar para a visão geral
+              ← Voltar para ocorrências
             </Link>
             <p className="mt-6 text-sm font-medium text-blue-600 dark:text-blue-400">
               Nova ocorrência
@@ -87,7 +103,7 @@ export function NewOccurrenceClient() {
                   <option value="">Selecione uma categoria</option>
                   {occurrenceCategories.map((value) => (
                     <option key={value} value={value}>
-                      {value === "people" ? "Pessoas" : "Equipamentos"}
+                      {categoryLabels[value]}
                     </option>
                   ))}
                 </select>
@@ -108,13 +124,7 @@ export function NewOccurrenceClient() {
                 >
                   {occurrencePriorities.map((value) => (
                     <option key={value} value={value}>
-                      {value === "low"
-                        ? "Baixa"
-                        : value === "medium"
-                          ? "Média"
-                          : value === "high"
-                            ? "Alta"
-                            : "Crítica"}
+                      {priorityLabels[value]}
                     </option>
                   ))}
                 </select>
@@ -127,12 +137,11 @@ export function NewOccurrenceClient() {
                   htmlFor="equipmentId"
                   className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-200"
                 >
-                  Equipamento relacionado
+                  Equipamento relacionado (opcional)
                 </label>
                 <select
                   id="equipmentId"
                   name="equipmentId"
-                  required
                   className={inputClassName}
                 >
                   <option value="">Nenhum equipamento cadastrado</option>
@@ -173,7 +182,7 @@ export function NewOccurrenceClient() {
                 type="file"
                 accept="image/png,image/jpeg,image/webp"
                 multiple
-                className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-500 file:mr-4 file:border-0 file:bg-slate-100 file:px-4 file:py-2.5 file:text-sm file:font-medium file:text-slate-700 hover:file:bg-slate-200 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-400 dark:file:bg-slate-800 dark:file:text-slate-200"
+                className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-500 file:mr-4 file:border-0 file:bg-slate-100 file:px-4 file:py-2.5 file:text-sm file:font-medium file:text-slate-700 hover:file:bg-slate-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-400 dark:file:bg-slate-800 dark:file:text-slate-200"
               />
               <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
                 PNG, JPG ou WEBP. O upload será conectado ao Storage do Appwrite.
@@ -188,12 +197,7 @@ export function NewOccurrenceClient() {
             >
               Cancelar
             </Link>
-            <button
-              type="submit"
-              className="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-500"
-            >
-              Criar ocorrência
-            </button>
+            <CreateOccurrenceButton />
           </div>
         </form>
       </div>
