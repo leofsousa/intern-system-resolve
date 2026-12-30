@@ -23,6 +23,7 @@ export interface Occurrence {
   category: OccurrenceCategory;
   description: string;
   equipmentId: string | null;
+  location: string | null;
   sector: string;
   createdById: string;
   assignedToId: string | null;
@@ -31,6 +32,14 @@ export interface Occurrence {
   resolvedAt: string | null;
   priority: OccurrencePriority;
   status: OccurrenceStatus;
+}
+
+export interface Location {
+  id: string;
+  name: string;
+  active: boolean;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export const userRoles = ["admin", "user"] as const;

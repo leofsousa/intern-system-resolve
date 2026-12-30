@@ -26,7 +26,20 @@ function CreateOccurrenceButton() {
   );
 }
 
-export function NewOccurrenceClient() {
+type LocationOption = {
+  id: string;
+  name: string;
+};
+
+type NewOccurrenceClientProps = {
+  locations: LocationOption[];
+  isAdmin: boolean;
+};
+
+export function NewOccurrenceClient({
+  locations,
+  isAdmin,
+}: NewOccurrenceClientProps) {
   const [category, setCategory] = useState("");
 
   function handleCategoryChange(event: ChangeEvent<HTMLSelectElement>) {
@@ -129,6 +142,51 @@ export function NewOccurrenceClient() {
                   ))}
                 </select>
               </div>
+            </div>
+
+            <div>
+              <label
+                htmlFor="location"
+                className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-200"
+              >
+                Local
+              </label>
+              <select
+                id="location"
+                name="location"
+                required={locations.length > 0}
+                defaultValue=""
+                className={inputClassName}
+              >
+                <option value="">
+                  {locations.length > 0
+                    ? "Selecione um local"
+                    : "Nenhum local cadastrado"}
+                </option>
+                {locations.map((location) => (
+                  <option key={location.id} value={location.name}>
+                    {location.name}
+                  </option>
+                ))}
+              </select>
+              {locations.length === 0 && (
+                <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+                  {isAdmin ? (
+                    <>
+                      Nenhum local disponível ainda.{" "}
+                      <Link
+                        href="/locations"
+                        className="font-medium text-blue-600 hover:underline dark:text-blue-400"
+                      >
+                        Cadastre locais aqui
+                      </Link>
+                      .
+                    </>
+                  ) : (
+                    "Solicite a um administrador para cadastrar os locais disponíveis."
+                  )}
+                </p>
+              )}
             </div>
 
             {category === "equipment" && (

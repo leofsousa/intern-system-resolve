@@ -43,6 +43,8 @@ function getErrorStatus(error: unknown) {
     ) {
       return "invalid_password";
     }
+
+    return "operation_failed";
   }
 
   return "operation_failed";

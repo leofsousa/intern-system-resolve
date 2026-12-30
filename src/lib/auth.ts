@@ -135,4 +135,3 @@ export function getLoginUrl(origin: string, error?: string) {
   }
   return url;
 }
-

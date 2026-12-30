@@ -9,6 +9,7 @@ const navigationItems = [
   { href: "/", label: "Visão geral", icon: "⌂", adminOnly: false },
   { href: "/occurrences", label: "Ocorrências", icon: "▣", adminOnly: false },
   { href: "/equipment", label: "Equipamentos", icon: "▤", adminOnly: true },
+  { href: "/locations", label: "Locais", icon: "⌖", adminOnly: true },
   { href: "/people", label: "Colaboradores", icon: "♙", adminOnly: true },
   { href: "/reports", label: "Relatórios", icon: "◫", adminOnly: true },
   { href: "/settings", label: "Configurações", icon: "⚙", adminOnly: false },

@@ -2,6 +2,8 @@ import { connection } from "next/server";
 
 import { AppShell } from "@/components/layout/app-shell";
 import { requireAuthOrRedirect } from "@/lib/auth";
+import { isAdminRoleEnforced, isAuthRequired } from "@/lib/auth-config";
+import { listActiveLocations } from "@/server/locations-repository";
 
 import { NewOccurrenceClient } from "./new-occurrence-client";
 
@@ -27,9 +29,16 @@ export default async function NewOccurrencesPage({
   searchParams,
 }: NewOccurrencesPageProps) {
   await connection();
-  await requireAuthOrRedirect();
+  const authContext = await requireAuthOrRedirect();
 
-  const { status } = await searchParams;
+  const isAdmin = authContext
+    ? !isAdminRoleEnforced() || authContext.person.role === "admin"
+    : !isAuthRequired();
+
+  const [{ status }, locations] = await Promise.all([
+    searchParams,
+    listActiveLocations(),
+  ]);
   const feedback = status ? statusMessages[status] : undefined;
 
   return (
@@ -48,7 +57,13 @@ export default async function NewOccurrencesPage({
           </div>
         )}
 
-        <NewOccurrenceClient />
+        <NewOccurrenceClient
+          locations={locations.map((location) => ({
+            id: location.id,
+            name: location.name,
+          }))}
+          isAdmin={isAdmin}
+        />
       </div>
     </AppShell>
   );

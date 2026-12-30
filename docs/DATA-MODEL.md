@@ -15,6 +15,7 @@ Tabela sugerida no Appwrite: `occurrences`
 | `category` | enum | Sim | `people` ou `equipment` |
 | `description` | string | Sim | Descrição do problema |
 | `equipmentId` | string/null | Condicional | Obrigatório quando a categoria for equipamento |
+| `location` | string/null | Não | Local selecionado a partir dos locais cadastrados pelo admin |
 | `sector` | string | Sim | Inicialmente `operational` |
 | `createdById` | string | Sim | ID do usuário autenticado |
 | `assignedToId` | string/null | Não | ID do responsável pela resolução |
@@ -38,6 +39,7 @@ criação, conforme o backlog:
 
 As entidades abaixo serão detalhadas nas próximas subtarefas:
 
+- `locations`: locais cadastrados pelo administrador para seleção nas ocorrências (`name`, `active`, `createdAt`, `updatedAt`).
 - `user_profiles`: dados de negócio do usuário, incluindo tipo e status da conta.
 - `invitations`: convites emitidos pelo gestor.
 - `equipment`: equipamentos cadastrados pelo gestor.

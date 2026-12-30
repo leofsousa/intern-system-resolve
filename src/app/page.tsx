@@ -197,6 +197,11 @@ export default async function Home() {
                         <span className="text-xs text-slate-400 dark:text-slate-500">
                           {formatDate(occurrence.createdAt)}
                         </span>
+                        {occurrence.location && (
+                          <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                            {occurrence.location}
+                          </span>
+                        )}
                       </div>
                       <p className="mt-1.5 truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
                         {occurrence.title}

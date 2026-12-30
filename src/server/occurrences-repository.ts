@@ -15,6 +15,7 @@ export type CreateOccurrenceInput = {
   category: Occurrence["category"];
   description: string;
   equipmentId?: string | null;
+  location?: string | null;
   createdById: string;
   priority: OccurrencePriority;
   status?: OccurrenceStatus;
@@ -23,6 +24,7 @@ export type CreateOccurrenceInput = {
 export type UpdateOccurrenceInput = Partial<{
   title: string;
   description: string;
+  location: string | null;
   assignedToId: string | null;
   priority: OccurrencePriority;
   status: OccurrenceStatus;
@@ -44,6 +46,7 @@ function toOccurrence(row: OccurrenceRow): Occurrence {
     category: row.category,
     description: row.description,
     equipmentId: row.equipmentId ?? null,
+    location: row.location ?? null,
     sector: row.sector ?? "operational",
     createdById: row.createdById,
     assignedToId: row.assignedToId ?? null,
@@ -113,6 +116,7 @@ export async function createOccurrence(input: CreateOccurrenceInput) {
       category: input.category,
       description: input.description,
       equipmentId: input.equipmentId ?? null,
+      location: input.location ?? null,
       sector: "operational",
       createdById: input.createdById,
       assignedToId: null,

@@ -7,6 +7,7 @@ import { requireAdmin, requireAuth } from "@/lib/auth";
 import { isAdminRoleEnforced, isAuthRequired } from "@/lib/auth-config";
 import {
   createOccurrence,
+  deleteOccurrence,
   updateOccurrence,
 } from "@/server/occurrences-repository";
 import {
@@ -49,8 +50,13 @@ function readOccurrenceFields(formData: FormData) {
   const status = formData.get("alreadyResolved") === "true" ? "resolved" : "open";
   const equipmentId =
     String(formData.get("equipmentId") ?? "").trim() || null;
+  const location = String(formData.get("location") ?? "").trim() || null;
 
   if (title.length < 2 || title.length > 128 || !description) {
+    throw new Error("invalid_data");
+  }
+
+  if (location && location.length > 128) {
     throw new Error("invalid_data");
   }
 
@@ -69,6 +75,7 @@ function readOccurrenceFields(formData: FormData) {
     priority: priority as OccurrencePriority,
     status: status as OccurrenceStatus,
     equipmentId,
+    location,
   };
 }
 
@@ -146,4 +153,33 @@ export async function updateOccurrenceStatusAction(formData: FormData) {
   revalidatePath("/occurrences");
   revalidatePath("/occurrences/people");
   redirectToOccurrences("updated", returnPath, month);
+}
+
+export async function deleteOccurrenceAction(formData: FormData) {
+  await requireAdmin();
+
+  const occurrenceId = String(formData.get("occurrenceId") ?? "").trim();
+  const returnPath =
+    formData.get("returnPath") === "/occurrences/people"
+      ? "/occurrences/people"
+      : "/occurrences";
+  const month = String(formData.get("month") ?? "").trim() || undefined;
+
+  if (!occurrenceId) {
+    redirectToOccurrences("invalid_data", returnPath, month);
+  }
+
+  try {
+    await deleteOccurrence(occurrenceId);
+  } catch (error) {
+    if (process.env.NODE_ENV !== "production") {
+      console.error("Erro ao excluir ocorrência:", error);
+    }
+    redirectToOccurrences("operation_failed", returnPath, month);
+  }
+
+  revalidatePath("/");
+  revalidatePath("/occurrences");
+  revalidatePath("/occurrences/people");
+  redirectToOccurrences("deleted", returnPath, month);
 }

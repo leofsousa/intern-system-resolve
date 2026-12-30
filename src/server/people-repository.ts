@@ -15,9 +15,7 @@ export type CreatePersonAccessInput = {
   role: UserRole;
 };
 
-export type UpdatePersonInput = Partial<
-  Pick<Person, "name" | "email" | "role" | "active">
-> & {
+export type UpdatePersonInput = Partial<Pick<Person, "name" | "email" | "role" | "active">> & {
   password?: string;
 };
 

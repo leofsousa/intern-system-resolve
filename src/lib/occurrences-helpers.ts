@@ -11,6 +11,7 @@ export type OccurrenceListItem = Pick<
   | "title"
   | "category"
   | "description"
+  | "location"
   | "priority"
   | "status"
   | "createdAt"
@@ -111,6 +112,7 @@ export function toOccurrenceListItem(
     title: occurrence.title,
     category: occurrence.category,
     description: occurrence.description,
+    location: occurrence.location ?? null,
     priority: occurrence.priority,
     status: occurrence.status,
     createdAt: occurrence.createdAt,
@@ -133,6 +135,10 @@ export const occurrenceStatusMessages: Record<
   updated: {
     tone: "success",
     text: "Status da ocorrência atualizado com sucesso.",
+  },
+  deleted: {
+    tone: "success",
+    text: "Ocorrência excluída com sucesso.",
   },
   invalid_data: {
     tone: "error",
