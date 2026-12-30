@@ -382,7 +382,7 @@ export function OccurrencesBoard({
               );
             })}
           </div>
-        )
+        )}
 
         {filteredOccurrences.length === 0 ? (
           <div className="mt-6 rounded-xl border border-dashed border-slate-200 p-10 text-center dark:border-slate-800">
