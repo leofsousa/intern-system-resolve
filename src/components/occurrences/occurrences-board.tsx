@@ -20,6 +20,9 @@ import {
   type OccurrenceListItem,
 } from "@/lib/occurrences-helpers";
 import { occurrenceStatuses } from "@/types/domain";
+import type { Occurrence } from "@/types/domain";
+import { getOccurrence } from "@/server/occurrences-repository";
+import { getPersonById } from "@/server/people-repository";
 
 type GeneralCategoryFilter = "all" | "equipment" | "horarios";
 
@@ -140,6 +143,31 @@ export function OccurrencesBoard({
   const [selectedOccurrence, setSelectedOccurrence] =
     useState<OccurrenceListItem | null>(null);
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
+  const [fullOccurrence, setFullOccurrence] = useState<Occurrence | null>(null);
+  const [resolverName, setResolverName] = useState<string>("—");
+  useEffect(() => {
+    if (selectedOccurrence?.id) {
+      getOccurrence(selectedOccurrence.id)
+        .then((occ) => {
+          setFullOccurrence(occ);
+          if (occ.resolved_by) {
+            getPersonById(occ.resolved_by).then((person) => {
+              setResolverName(person.name ?? "—");
+            });
+          } else {
+            setResolverName("—");
+          }
+        })
+        .catch((err) => {
+          console.error("Failed to load occurrence:", err);
+          setFullOccurrence(null);
+          setResolverName("—");
+        });
+    } else {
+      setFullOccurrence(null);
+      setResolverName("—");
+    }
+  }, [selectedOccurrence]);
 
   const isPeopleMode = mode === "people";
   const currentMonth = getCurrentMonthValue();
@@ -236,7 +264,7 @@ export function OccurrencesBoard({
           {!isPeopleMode && isAdmin && (
             <Link
               href={`/occurrences/people?month=${selectedMonth}`}
-              className="inline-flex items-center justify-center gap-2 rounded-lg border border-purple-200 bg-purple-50 px-4 py-2.5 text-sm font-semibold text-purple-700 transition-colors hover:bg-purple-100 dark:border-purple-900/60 dark:bg-purple-950/40 dark:text-purple-300 dark:hover:bg-purple-950/70"
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-purple-200 bg-purple-50 px-4 py-2.5 text-sm font-semibold text-purple-700 transition-colors hover:bg-purple-100 dark:border-purple-900/60 dark:border-purple-950/40 dark:text-purple-300 dark:hover:bg-purple-950/70"
             >
               <span>Pessoas (Admin)</span>
               <span className="rounded-full bg-purple-600 px-2 py-0.5 text-xs text-white">
@@ -262,7 +290,7 @@ export function OccurrencesBoard({
           className={`mb-6 rounded-lg border p-3 text-sm ${
             feedback.tone === "success"
               ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300"
-              : "border-red-200 bg-red-50 text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300"
+              : "border-red-200 bg-red-50 text-red-700 dark:border-red-900 dark:border-red-950/40 dark:text-red-300"
           }`}
         >
           {feedback.text}
@@ -354,7 +382,7 @@ export function OccurrencesBoard({
               );
             })}
           </div>
-        )}
+        )
 
         {filteredOccurrences.length === 0 ? (
           <div className="mt-6 rounded-xl border border-dashed border-slate-200 p-10 text-center dark:border-slate-800">
@@ -504,119 +532,15 @@ export function OccurrencesBoard({
                   </span>
                   <span className="mt-1 block">
                     {formatDate(selectedOccurrence.resolvedAt)}
+                    {isAdmin && (
+                      <span className="inline-block ml-2 rounded-md px-2 py-0.5 text-xs font-semibold text-gray-600 dark:text-gray-300">
+                        Resolvido por {resolverName}
+                      </span>
+                    )}
                   </span>
                 </div>
-                {isAdmin && (
-                  <div className="col-span-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 dark:border-slate-800 dark:bg-slate-800/40">
-                    <span className="block font-medium text-slate-700 dark:text-slate-300">
-                      Criado por
-                    </span>
-                    <span className="mt-1 block text-slate-900 dark:text-slate-100">
-                      {selectedOccurrence.createdByName ?? "Usuário não identificado"}
-                      {selectedOccurrence.createdByEmail
-                        ? ` (${selectedOccurrence.createdByEmail})`
-                        : ""}
-                    </span>
-                  </div>
-                )}
               </div>
             </div>
-
-            {isAdmin && (
-              <>
-                <form
-                  action={handleStatusSubmit}
-                  className="mt-6 border-t border-slate-100 pt-5 dark:border-slate-800"
-                >
-                  <input
-                    type="hidden"
-                    name="occurrenceId"
-                    value={selectedOccurrence.id}
-                  />
-                  <input type="hidden" name="returnPath" value={returnPath} />
-                  <input type="hidden" name="month" value={selectedMonth} />
-                  <label
-                    htmlFor="detail-status"
-                    className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-200"
-                  >
-                    Alterar status
-                  </label>
-                  <div className="flex flex-col gap-3 sm:flex-row">
-                    <select
-                      id="detail-status"
-                      name="status"
-                      defaultValue={selectedOccurrence.status}
-                      className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:border-slate-700 dark:bg-slate-950 dark:focus:ring-blue-950"
-                    >
-                      {occurrenceStatuses.map((value) => (
-                        <option key={value} value={value}>
-                          {statusLabels[value]}
-                        </option>
-                      ))}
-                    </select>
-                    <StatusSubmitButton />
-                  </div>
-                </form>
-
-                <div className="mt-6 border-t border-slate-200 pt-5 dark:border-slate-800">
-                  {!isConfirmingDelete ? (
-                    <div className="flex items-center justify-between gap-4">
-                      <div>
-                        <p className="text-sm font-medium text-red-600 dark:text-red-400">
-                          Excluir ocorrência
-                        </p>
-                        <p className="text-xs text-slate-500 dark:text-slate-400">
-                          Remove permanentemente este registro do sistema.
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => setIsConfirmingDelete(true)}
-                        className="shrink-0 rounded-lg border border-red-200 px-3.5 py-2 text-sm font-semibold text-red-600 transition-colors hover:bg-red-50 dark:border-red-900/60 dark:text-red-400 dark:hover:bg-red-950/40"
-                      >
-                        Excluir
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="rounded-xl border border-red-200 bg-red-50 p-4 dark:border-red-900/60 dark:bg-red-950/30">
-                      <p className="text-sm font-medium text-red-800 dark:text-red-200">
-                        Tem certeza que deseja excluir esta ocorrência?
-                      </p>
-                      <p className="mt-1 text-xs text-red-700/80 dark:text-red-300/80">
-                        Esta ação não pode ser desfeita.
-                      </p>
-                      <div className="mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-                        <button
-                          type="button"
-                          onClick={() => setIsConfirmingDelete(false)}
-                          className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
-                        >
-                          Cancelar
-                        </button>
-                        <form action={handleDeleteSubmit}>
-                          <input
-                            type="hidden"
-                            name="occurrenceId"
-                            value={selectedOccurrence.id}
-                          />
-                          <input
-                            type="hidden"
-                            name="returnPath"
-                            value={returnPath}
-                          />
-                          <input
-                            type="hidden"
-                            name="month"
-                            value={selectedMonth}
-                          />
-                          <DeleteSubmitButton />
-                        </form>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </>
-            )}
           </section>
         </div>
       )}
