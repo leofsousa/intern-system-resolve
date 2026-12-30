@@ -40,6 +40,7 @@ criação, conforme o backlog:
 As entidades abaixo serão detalhadas nas próximas subtarefas:
 
 - `locations`: locais cadastrados pelo administrador para seleção nas ocorrências (`name`, `active`, `createdAt`, `updatedAt`).
+- `event_batches`: controle de lotes de eventos futuros (`event_name`, `event_date`, `batches_link`, `location_id` → `public.locations`, `excel_file_path`, `excel_file_name`, `created_by_id`, `created_at`, `updated_at`).
 - `user_profiles`: dados de negócio do usuário, incluindo tipo e status da conta.
 - `invitations`: convites emitidos pelo gestor.
 - `equipment`: equipamentos cadastrados pelo gestor.

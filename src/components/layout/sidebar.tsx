@@ -8,6 +8,7 @@ import type { UserRole } from "@/types/domain";
 const navigationItems = [
   { href: "/", label: "Visão geral", icon: "⌂", adminOnly: false },
   { href: "/occurrences", label: "Ocorrências", icon: "▣", adminOnly: false },
+  { href: "/batches", label: "Controle de lotes", icon: "▦", adminOnly: false },
   { href: "/equipment", label: "Equipamentos", icon: "▤", adminOnly: true },
   { href: "/locations", label: "Locais", icon: "⌖", adminOnly: true },
   { href: "/people", label: "Colaboradores", icon: "♙", adminOnly: true },

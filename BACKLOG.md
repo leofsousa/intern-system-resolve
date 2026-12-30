@@ -1024,6 +1024,7 @@ Objetivo final: entregar um sistema funcional de gestão de ocorrências de TI, 
 
 - 2026-12-07: O primeiro fluxo de colaboradores usa criação direta pelo gestor (nome, e-mail, senha e perfil admin), com autenticação e senha delegadas ao provedor de Auth. Convites por e-mail permanecem na TASK-006 e não foram antecipados.
 - 2026-12-30: Migrado o backend de **Appwrite** para **Supabase** (PostgreSQL, Auth via `@supabase/ssr`, Storage futuro e RLS). Schema inicial em `supabase/migrations/20261230000000_init_schema.sql` (incluindo a tabela `locations` e a coluna `location` em `occurrences`).
+- 2026-12-30: Planejada a página **Controle de lotes** (`/batches`) e criada a tabela `public.event_batches` em `supabase/migrations/20261230010000_create_event_batches.sql` para controle de lotes de eventos futuros. Colunas: nome do evento (`event_name`), data (`event_date`), link dos lotes (`batches_link`), estúdio reutilizando `public.locations` (`location_id`) e anexo de arquivo Excel (`excel_file_path`, `excel_file_name`). Permissão definida: pode ser **visualizada e editada tanto por `admin` quanto por `user`**. A interface permanece como placeholder até a implementação da funcionalidade.
 
 
 ## Critérios gerais de aceite
