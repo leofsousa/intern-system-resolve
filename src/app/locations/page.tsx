@@ -23,7 +23,7 @@ const statusMessages: Record<string, { tone: "success" | "error"; text: string }
   },
   table_missing: {
     tone: "error",
-    text: "A tabela 'locations' ainda não foi criada no Appwrite. Crie-a com os atributos: name (string), active (boolean), createdAt (string), updatedAt (string).",
+    text: "A tabela 'locations' ainda não foi criada no Supabase. Execute o script em supabase/migrations/20261230000000_init_schema.sql no SQL Editor.",
   },
   operation_failed: {
     tone: "error",

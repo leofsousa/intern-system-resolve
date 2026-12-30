@@ -334,7 +334,7 @@ export function PeopleClient({
           titleId="create-user-title"
           eyebrow="Novo acesso"
           title="Cadastrar usuário"
-          description="A senha será armazenada pelo Appwrite Auth e não será exibida na lista."
+          description="A senha será armazenada pelo Supabase Auth e não será exibida na lista."
           closeLabel="Fechar cadastro de usuário"
           onClose={closeCreateModal}
         >
@@ -576,7 +576,7 @@ export function PeopleClient({
                   Tem certeza que deseja excluir {editingPerson.name}?
                 </p>
                 <p className="mt-1 text-xs text-red-700/80 dark:text-red-300/80">
-                  Esta ação remove o usuário do Appwrite Auth e não pode ser desfeita.
+                  Esta ação remove o usuário do Supabase Auth e não pode ser desfeita.
                 </p>
                 <div className="mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                   <button

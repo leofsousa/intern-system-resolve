@@ -26,11 +26,11 @@ const statusMessages: Record<string, { tone: "success" | "error"; text: string }
   },
   invalid_password: {
     tone: "error",
-    text: "A senha informada foi rejeitada pelo Appwrite. Use ao menos 8 caracteres e evite senhas comuns.",
+    text: "A senha informada foi rejeitada pelo Supabase. Use ao menos 8 caracteres e evite senhas comuns.",
   },
   missing_scope: {
     tone: "error",
-    text: "A API Key do Appwrite não tem permissão suficiente para gerenciar usuários ou tabela.",
+    text: "Verifique a configuração da SUPABASE_SERVICE_ROLE_KEY no servidor.",
   },
   last_admin: {
     tone: "error",

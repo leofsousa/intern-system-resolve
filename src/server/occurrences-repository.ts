@@ -1,14 +1,11 @@
-import { ID, Models, Query, TablesDB } from "node-appwrite";
-
-import { createAppwriteServerClient } from "@/lib/appwrite/server";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import type {
   Occurrence,
   OccurrencePriority,
   OccurrenceStatus,
 } from "@/types/domain";
 
-const databaseId = "intern-system";
-const tableId = "occurrences";
+const tableName = "occurrences";
 
 export type CreateOccurrenceInput = {
   title: string;
@@ -31,28 +28,37 @@ export type UpdateOccurrenceInput = Partial<{
   resolvedAt: string | null;
 }>;
 
-function getTablesDb() {
-  return new TablesDB(createAppwriteServerClient());
-}
-
-// As tabelas do Appwrite armazenam os atributos na raiz da linha,
-// não sob um objeto `data` aninhado.
-type OccurrenceRow = Models.Row & Omit<Occurrence, "id">;
+type OccurrenceRow = {
+  id: string;
+  title: string;
+  category: Occurrence["category"];
+  description: string;
+  equipment_id: string | null;
+  location: string | null;
+  sector: string;
+  created_by_id: string;
+  assigned_to_id: string | null;
+  created_at: string;
+  updated_at: string;
+  resolved_at: string | null;
+  priority: OccurrencePriority;
+  status: OccurrenceStatus;
+};
 
 function toOccurrence(row: OccurrenceRow): Occurrence {
   return {
-    id: row.$id,
+    id: row.id,
     title: row.title,
     category: row.category,
     description: row.description,
-    equipmentId: row.equipmentId ?? null,
+    equipmentId: row.equipment_id ?? null,
     location: row.location ?? null,
     sector: row.sector ?? "operational",
-    createdById: row.createdById,
-    assignedToId: row.assignedToId ?? null,
-    createdAt: row.createdAt,
-    updatedAt: row.updatedAt,
-    resolvedAt: row.resolvedAt ?? null,
+    createdById: row.created_by_id,
+    assignedToId: row.assigned_to_id ?? null,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+    resolvedAt: row.resolved_at ?? null,
     priority: row.priority,
     status: row.status,
   };
@@ -66,92 +72,120 @@ function monthRange(year: number, month: number) {
 }
 
 export async function listOccurrences() {
-  const response = await getTablesDb().listRows({
-    databaseId,
-    tableId,
-  });
+  const { data, error } = await createSupabaseAdminClient()
+    .from(tableName)
+    .select("*")
+    .order("created_at", { ascending: false });
 
-  return response.rows.map((row) =>
-    toOccurrence(row as unknown as OccurrenceRow),
-  );
+  if (error) {
+    throw error;
+  }
+
+  return (data as OccurrenceRow[]).map(toOccurrence);
 }
 
 export async function listOccurrencesByMonth(year: number, month: number) {
   const { start, end } = monthRange(year, month);
 
-  const response = await getTablesDb().listRows({
-    databaseId,
-    tableId,
-    queries: [
-      Query.greaterThanEqual("createdAt", start),
-      Query.lessThan("createdAt", end),
-      Query.orderDesc("createdAt"),
-    ],
-  });
+  const { data, error } = await createSupabaseAdminClient()
+    .from(tableName)
+    .select("*")
+    .gte("created_at", start)
+    .lt("created_at", end)
+    .order("created_at", { ascending: false });
 
-  return response.rows.map((row) =>
-    toOccurrence(row as unknown as OccurrenceRow),
-  );
+  if (error) {
+    throw error;
+  }
+
+  return (data as OccurrenceRow[]).map(toOccurrence);
 }
 
 export async function getOccurrence(id: string) {
-  const response = await getTablesDb().getRow({
-    databaseId,
-    tableId,
-    rowId: id,
-  });
+  const { data, error } = await createSupabaseAdminClient()
+    .from(tableName)
+    .select("*")
+    .eq("id", id)
+    .single();
 
-  return toOccurrence(response as unknown as OccurrenceRow);
+  if (error) {
+    throw error;
+  }
+
+  return toOccurrence(data as OccurrenceRow);
 }
 
 export async function createOccurrence(input: CreateOccurrenceInput) {
   const now = new Date().toISOString();
   const status: OccurrenceStatus = input.status ?? "open";
-  const response = await getTablesDb().createRow({
-    databaseId,
-    tableId,
-    rowId: ID.unique(),
-    data: {
+
+  const { data, error } = await createSupabaseAdminClient()
+    .from(tableName)
+    .insert({
       title: input.title,
       category: input.category,
       description: input.description,
-      equipmentId: input.equipmentId ?? null,
+      equipment_id: input.equipmentId ?? null,
       location: input.location ?? null,
       sector: "operational",
-      createdById: input.createdById,
-      assignedToId: null,
-      createdAt: now,
-      updatedAt: now,
-      resolvedAt: status === "resolved" ? now : null,
+      created_by_id: input.createdById,
+      assigned_to_id: null,
+      created_at: now,
+      updated_at: now,
+      resolved_at: status === "resolved" ? now : null,
       priority: input.priority,
       status,
-    },
-  });
+    })
+    .select("*")
+    .single();
 
-  return toOccurrence(response as unknown as OccurrenceRow);
+  if (error) {
+    throw error;
+  }
+
+  return toOccurrence(data as OccurrenceRow);
 }
 
 export async function updateOccurrence(
   id: string,
   input: UpdateOccurrenceInput,
 ) {
-  const response = await getTablesDb().updateRow({
-    databaseId,
-    tableId,
-    rowId: id,
-    data: {
-      ...input,
-      updatedAt: new Date().toISOString(),
-    },
-  });
+  const updatePayload: Record<string, unknown> = {
+    updated_at: new Date().toISOString(),
+  };
 
-  return toOccurrence(response as unknown as OccurrenceRow);
+  if (input.title !== undefined) updatePayload.title = input.title;
+  if (input.description !== undefined)
+    updatePayload.description = input.description;
+  if (input.location !== undefined) updatePayload.location = input.location;
+  if (input.assignedToId !== undefined)
+    updatePayload.assigned_to_id = input.assignedToId;
+  if (input.priority !== undefined) updatePayload.priority = input.priority;
+  if (input.status !== undefined) updatePayload.status = input.status;
+  if (input.resolvedAt !== undefined)
+    updatePayload.resolved_at = input.resolvedAt;
+
+  const { data, error } = await createSupabaseAdminClient()
+    .from(tableName)
+    .update(updatePayload)
+    .eq("id", id)
+    .select("*")
+    .single();
+
+  if (error) {
+    throw error;
+  }
+
+  return toOccurrence(data as OccurrenceRow);
 }
 
 export async function deleteOccurrence(id: string) {
-  await getTablesDb().deleteRow({
-    databaseId,
-    tableId,
-    rowId: id,
-  });
+  const { error } = await createSupabaseAdminClient()
+    .from(tableName)
+    .delete()
+    .eq("id", id);
+
+  if (error) {
+    throw error;
+  }
 }

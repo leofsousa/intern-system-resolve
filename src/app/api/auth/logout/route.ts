@@ -1,15 +1,11 @@
-import { Account } from "node-appwrite";
+import { createServerClient } from "@supabase/ssr";
 import { NextRequest, NextResponse } from "next/server";
 
-import {
-  authSessionCookieName,
-  getLoginUrl,
-} from "@/lib/auth";
+import { getLoginUrl } from "@/lib/auth";
 import { isAuthRequired } from "@/lib/auth-config";
-import { createAppwriteSessionClient } from "@/lib/appwrite/server";
+import { getSupabasePublicEnv } from "@/lib/supabase/server";
 
 export async function POST(request: NextRequest) {
-  const session = request.cookies.get(authSessionCookieName)?.value;
   const response = NextResponse.redirect(
     isAuthRequired()
       ? getLoginUrl(request.nextUrl.origin)
@@ -17,18 +13,24 @@ export async function POST(request: NextRequest) {
     303,
   );
 
-  response.cookies.delete(authSessionCookieName);
-
-  if (!session) {
-    return response;
-  }
-
   try {
-    await new Account(createAppwriteSessionClient(session)).deleteSession({
-      sessionId: "current",
+    const { url, anonKey } = getSupabasePublicEnv();
+    const supabase = createServerClient(url, anonKey, {
+      cookies: {
+        getAll() {
+          return request.cookies.getAll();
+        },
+        setAll(cookiesToSet) {
+          cookiesToSet.forEach(({ name, value, options }) => {
+            response.cookies.set(name, value, options);
+          });
+        },
+      },
     });
+
+    await supabase.auth.signOut();
   } catch {
-    // A local cookie is still cleared when the remote session has expired.
+    // Os cookies locais continuam sendo limpos caso a sessão remota já tenha expirado.
   }
 
   return response;

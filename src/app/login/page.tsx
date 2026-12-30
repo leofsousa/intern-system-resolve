@@ -15,11 +15,11 @@ const errorMessages: Record<string, string> = {
   missing_credentials: "Informe seu e-mail e sua senha.",
   invalid_credentials: "E-mail ou senha inválidos.",
   login_failed:
-    "Não foi possível concluir o login no servidor. Verifique a configuração do Appwrite.",
+    "Não foi possível concluir o login no servidor. Verifique a configuração do Supabase.",
   account_inactive: "Seu acesso está bloqueado. Procure um administrador.",
   auth_config:
-    "A autenticação do servidor não está configurada. Verifique a permissão sessions.write da API Key.",
-  password_disabled: "O login por e-mail e senha está desabilitado no Appwrite.",
+    "A autenticação do servidor não está configurada. Verifique as variáveis de ambiente do Supabase.",
+  password_disabled: "O login por e-mail e senha está desabilitado no Supabase.",
   invalid_oauth_state: "A tentativa de login expirou. Tente novamente.",
   oauth_failed: "O login com Google foi cancelado ou não autorizado.",
   oauth_start_failed: "Não foi possível iniciar o login com Google.",

@@ -34,15 +34,16 @@ src/
 O modelo inicial de dados está documentado em
 [`docs/DATA-MODEL.md`](./DATA-MODEL.md), com base na seção 1.2 do backlog.
 
-## Appwrite
+## Supabase
 
-O Appwrite será utilizado como backend gerenciado do sistema:
+O Supabase será utilizado como backend gerenciado do sistema:
 
-- Auth para identidade e sessões OAuth.
-- TablesDB para dados estruturados.
+- Auth para identidade e sessões (e-mail/senha e OAuth Google) via `@supabase/ssr`.
+- PostgreSQL para dados estruturados (`supabase/migrations/`).
 - Storage para imagens das ocorrências.
-- SDK web em `src/lib/appwrite/client.ts`.
-- SDK server-side em `src/lib/appwrite/server.ts`.
+- SDK browser em `src/lib/supabase/client.ts`.
+- SDK server-side (sessão) em `src/lib/supabase/server.ts`.
+- SDK admin server-side em `src/lib/supabase/admin.ts`.
 
-A API Key do Appwrite deve ser usada somente no servidor e nunca exposta em
+A `SUPABASE_SERVICE_ROLE_KEY` deve ser usada somente no servidor e nunca exposta em
 componentes client ou variáveis `NEXT_PUBLIC_*`.

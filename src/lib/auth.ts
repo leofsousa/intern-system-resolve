@@ -1,19 +1,12 @@
-import { Account, Models } from "node-appwrite";
-import { cookies } from "next/headers";
+import type { User } from "@supabase/supabase-js";
 import { redirect } from "next/navigation";
 
-import { createAppwriteSessionClient } from "@/lib/appwrite/server";
-import {
-  authSessionCookieName,
-  isAdminRoleEnforced,
-  isAuthRequired,
-} from "@/lib/auth-config";
+import { isAdminRoleEnforced, isAuthRequired } from "@/lib/auth-config";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getPersonByUserId } from "@/server/people-repository";
 import type { Person } from "@/types/domain";
 
-export { authSessionCookieName, oauthStateCookieName } from "@/lib/auth-config";
-
-export type AuthUser = Models.User<Models.Preferences>;
+export type AuthUser = User;
 
 export type AuthContext = {
   user: AuthUser;
@@ -21,16 +14,13 @@ export type AuthContext = {
 };
 
 export async function getCurrentUser(): Promise<AuthUser | null> {
-  const cookieStore = await cookies();
-  const session = cookieStore.get(authSessionCookieName)?.value;
-
-  if (!session) {
-    return null;
-  }
-
   try {
-    const account = new Account(createAppwriteSessionClient(session));
-    return await account.get();
+    const supabase = await createSupabaseServerClient();
+    const { data, error } = await supabase.auth.getUser();
+    if (error || !data.user) {
+      return null;
+    }
+    return data.user;
   } catch {
     return null;
   }
@@ -42,7 +32,7 @@ export async function getCurrentAuthContext(): Promise<AuthContext | null> {
     return null;
   }
 
-  const person = await getPersonByUserId(user.$id);
+  const person = await getPersonByUserId(user.id);
   if (!person || !person.active) {
     return null;
   }
@@ -110,18 +100,6 @@ export function getSafeRedirectPath(nextPath?: string | null) {
   }
 
   return nextPath;
-}
-
-export function getSessionCookieOptions(expiresAt?: string) {
-  const expires = expiresAt ? new Date(expiresAt) : undefined;
-
-  return {
-    httpOnly: true,
-    sameSite: "lax" as const,
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    ...(expires ? { expires } : {}),
-  };
 }
 
 export function getOAuthCallbackUrl(origin: string) {

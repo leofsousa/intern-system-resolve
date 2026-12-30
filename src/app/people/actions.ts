@@ -1,6 +1,5 @@
 "use server";
 
-import { AppwriteException } from "node-appwrite";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
@@ -23,28 +22,26 @@ function getErrorStatus(error: unknown) {
     console.error("Erro na ação de colaboradores:", error);
   }
 
-  if (error instanceof AppwriteException) {
-    if (error.code === 409) {
+  if (error && typeof error === "object") {
+    const code = "code" in error ? String(error.code ?? "") : "";
+    const status = "status" in error ? Number(error.status) : 0;
+    const message = "message" in error ? String(error.message ?? "").toLowerCase() : "";
+
+    if (
+      code === "23505" ||
+      code === "email_exists" ||
+      status === 422 && message.includes("already") ||
+      message.includes("already registered")
+    ) {
       return "email_exists";
     }
 
     if (
-      error.type === "general_unauthorized_scope" ||
-      error.type === "missing_scope"
-    ) {
-      return "missing_scope";
-    }
-
-    if (
-      error.type === "user_password_mismatch" ||
-      error.type === "password_recently_used" ||
-      error.type === "password_personal_data" ||
-      (error.code === 400 && error.message.toLowerCase().includes("password"))
+      code === "weak_password" ||
+      message.includes("password")
     ) {
       return "invalid_password";
     }
-
-    return "operation_failed";
   }
 
   return "operation_failed";

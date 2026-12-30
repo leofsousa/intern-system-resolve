@@ -1022,7 +1022,8 @@ Objetivo final: entregar um sistema funcional de gestão de ocorrências de TI, 
 
 ## Decisões e dúvidas
 
-- 2026-12-07: O primeiro fluxo de colaboradores usa criação direta pelo gestor (nome, e-mail, senha e perfil admin), com autenticação e senha delegadas ao Appwrite. Convites por e-mail permanecem na TASK-006 e não foram antecipados.
+- 2026-12-07: O primeiro fluxo de colaboradores usa criação direta pelo gestor (nome, e-mail, senha e perfil admin), com autenticação e senha delegadas ao provedor de Auth. Convites por e-mail permanecem na TASK-006 e não foram antecipados.
+- 2026-12-30: Migrado o backend de **Appwrite** para **Supabase** (PostgreSQL, Auth via `@supabase/ssr`, Storage futuro e RLS). Schema inicial em `supabase/migrations/20261230000000_init_schema.sql` (incluindo a tabela `locations` e a coluna `location` em `occurrences`).
 
 
 ## Critérios gerais de aceite

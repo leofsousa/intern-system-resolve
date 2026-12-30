@@ -6,11 +6,11 @@ verdade para as regras de negócio.
 
 ## Ocorrência
 
-Tabela sugerida no Appwrite: `occurrences`
+Tabela no Supabase (PostgreSQL): `public.occurrences`
 
 | Campo | Tipo | Obrigatório | Observação |
 | --- | --- | --- | --- |
-| `id` | string | Sim | ID único gerado pelo Appwrite |
+| `id` | uuid | Sim | ID único gerado pelo Postgres (`gen_random_uuid()`) |
 | `title` | string | Sim | Título da ocorrência |
 | `category` | enum | Sim | `people` ou `equipment` |
 | `description` | string | Sim | Descrição do problema |

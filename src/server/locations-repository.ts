@@ -1,110 +1,119 @@
-import { AppwriteException, ID, Models, Query, TablesDB } from "node-appwrite";
-
-import { createAppwriteServerClient } from "@/lib/appwrite/server";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import type { Location } from "@/types/domain";
 
-const databaseId = "intern-system";
-const tableId = "locations";
+const tableName = "locations";
 
-type LocationRow = Models.Row & Omit<Location, "id">;
+type LocationRow = {
+  id: string;
+  name: string;
+  active: boolean;
+  created_at: string;
+  updated_at: string;
+};
 
 export type UpdateLocationInput = Partial<Pick<Location, "name" | "active">>;
 
-function getTablesDb() {
-  return new TablesDB(createAppwriteServerClient());
-}
-
 function toLocation(row: LocationRow): Location {
   return {
-    id: row.$id,
+    id: row.id,
     name: row.name,
     active: row.active ?? true,
-    createdAt: row.createdAt,
-    updatedAt: row.updatedAt,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
   };
 }
 
 export function isLocationsTableMissingError(error: unknown) {
-  return (
-    error instanceof AppwriteException &&
-    error.code === 404 &&
-    (error.type === "table_not_found" || error.type === "collection_not_found")
-  );
+  if (!error || typeof error !== "object") {
+    return false;
+  }
+
+  const code = "code" in error ? String(error.code ?? "") : "";
+  return code === "PGRST205" || code === "42P01";
 }
 
 export async function listLocations() {
-  try {
-    const response = await getTablesDb().listRows({
-      databaseId,
-      tableId,
-      queries: [Query.orderAsc("name")],
-    });
+  const { data, error } = await createSupabaseAdminClient()
+    .from(tableName)
+    .select("*")
+    .order("name", { ascending: true });
 
-    return response.rows.map((row) =>
-      toLocation(row as unknown as LocationRow),
-    );
-  } catch (error) {
+  if (error) {
     if (isLocationsTableMissingError(error)) {
       return [];
     }
     throw error;
   }
+
+  return (data as LocationRow[]).map(toLocation);
 }
 
 export async function listActiveLocations() {
-  try {
-    const response = await getTablesDb().listRows({
-      databaseId,
-      tableId,
-      queries: [Query.equal("active", [true]), Query.orderAsc("name")],
-    });
+  const { data, error } = await createSupabaseAdminClient()
+    .from(tableName)
+    .select("*")
+    .eq("active", true)
+    .order("name", { ascending: true });
 
-    return response.rows.map((row) =>
-      toLocation(row as unknown as LocationRow),
-    );
-  } catch (error) {
+  if (error) {
     if (isLocationsTableMissingError(error)) {
       return [];
     }
     throw error;
   }
+
+  return (data as LocationRow[]).map(toLocation);
 }
 
 export async function createLocation(name: string) {
   const now = new Date().toISOString();
-  const response = await getTablesDb().createRow({
-    databaseId,
-    tableId,
-    rowId: ID.unique(),
-    data: {
+  const { data, error } = await createSupabaseAdminClient()
+    .from(tableName)
+    .insert({
       name,
       active: true,
-      createdAt: now,
-      updatedAt: now,
-    },
-  });
+      created_at: now,
+      updated_at: now,
+    })
+    .select("*")
+    .single();
 
-  return toLocation(response as unknown as LocationRow);
+  if (error) {
+    throw error;
+  }
+
+  return toLocation(data as LocationRow);
 }
 
 export async function updateLocation(id: string, input: UpdateLocationInput) {
-  const response = await getTablesDb().updateRow({
-    databaseId,
-    tableId,
-    rowId: id,
-    data: {
-      ...input,
-      updatedAt: new Date().toISOString(),
-    },
-  });
+  const updatePayload: Record<string, unknown> = {
+    updated_at: new Date().toISOString(),
+  };
 
-  return toLocation(response as unknown as LocationRow);
+  if (input.name !== undefined) updatePayload.name = input.name;
+  if (input.active !== undefined) updatePayload.active = input.active;
+
+  const { data, error } = await createSupabaseAdminClient()
+    .from(tableName)
+    .update(updatePayload)
+    .eq("id", id)
+    .select("*")
+    .single();
+
+  if (error) {
+    throw error;
+  }
+
+  return toLocation(data as LocationRow);
 }
 
 export async function deleteLocation(id: string) {
-  await getTablesDb().deleteRow({
-    databaseId,
-    tableId,
-    rowId: id,
-  });
+  const { error } = await createSupabaseAdminClient()
+    .from(tableName)
+    .delete()
+    .eq("id", id);
+
+  if (error) {
+    throw error;
+  }
 }

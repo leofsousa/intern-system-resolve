@@ -7,3 +7,13 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## Backend e Banco de Dados
+
+- Este projeto utiliza **Supabase** (Postgres, Auth, Storage e RLS) — **não** utiliza mais Appwrite.
+- Clientes Supabase:
+  - Browser: `src/lib/supabase/client.ts`
+  - Servidor (sessão/cookies via `@supabase/ssr`): `src/lib/supabase/server.ts`
+  - Admin (`SUPABASE_SERVICE_ROLE_KEY`, exclusivo do servidor): `src/lib/supabase/admin.ts`
+- Nunca exponha `SUPABASE_SERVICE_ROLE_KEY` em componentes client ou variáveis `NEXT_PUBLIC_*`.
+- Migrations SQL ficam em `supabase/migrations/`.
